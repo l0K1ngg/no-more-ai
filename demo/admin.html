@@ -1,0 +1,258 @@
+<title>后台去 AI 味</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="../assets/fonts/fonts.css">
+<style>
+/* VOICE work: a before/after demo for developers
+   IDEA an AI-made Chinese store dashboard cleaning itself up step by step, like a redline review
+   PICTURE the dashboard itself in a browser frame, morphing between steps, with red change tags
+   COLOUR chrome: white / near-black ink, one red for redlines; the demo page owns its own palette
+   TYPE Noto Sans SC + Inter
+   LAYOUT laptop: stage full width under a short title, stepper under it; phone: same order, stage scaled */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#111113);--ink:light-dark(#18181b,#ececee);--mute:light-dark(#62626b,#a1a1a8);--line:light-dark(#e4e4e7,#2a2a2e);--chip:light-dark(#f4f4f5,#1c1c1f);--red:#d63b2a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Inter","Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif;overflow-x:clip;text-autospace:normal}
+.band{max-width:1320px;margin:0 auto;padding-block:clamp(20px,3vw,40px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+h1.t{font-size:clamp(28px,4vw,40px);line-height:1.3;font-weight:600;margin:0 0 6px}
+.lead{color:var(--mute);margin:0 0 20px;max-width:46em}
+.frame{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--chip)}
+.bar{display:flex;align-items:center;gap:6px;padding:8px 12px;border-bottom:1px solid var(--line);font-size:13px;color:var(--mute)}
+.bar i{width:10px;height:10px;border-radius:50%;background:var(--line)}
+.bar span{margin-left:8px}
+.fit{position:relative;overflow:hidden}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:16px}
+.ctl button{font:inherit;font-size:14px;padding:8px 14px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;min-height:40px}
+.ctl button:hover{background:var(--chip)}
+.ctl button[aria-current=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.ctl .sp{flex:1}
+.note{font-size:13px;color:var(--mute);margin-top:14px}
+.video .chrome{display:none}
+/* ---------- the demo dashboard: step 0 is the AI version ---------- */
+.stage{width:1280px;height:720px;position:absolute;left:0;top:0;transform-origin:0 0;overflow:hidden;font-family:"Arial Black",Arial,sans-serif;color:#fff;background:#0f0a24;display:grid;grid-template-columns:208px 1fr;transition:background-color .7s,color .7s}
+.stage *{transition:opacity .5s,filter .5s,background-color .7s,color .7s,border-color .7s,box-shadow .7s,border-radius .6s,letter-spacing .6s,line-height .6s,font-size .6s,padding .6s,gap .6s,max-height .6s,max-width .6s,grid-template-columns .8s,transform .6s,width .7s}
+.glow{position:absolute;inset:0;pointer-events:none}
+.glow b{position:absolute;border-radius:50%;filter:blur(80px)}
+.glow b:nth-child(1){width:480px;height:480px;left:200px;top:-220px;background:#7c3aed;opacity:.8}
+.glow b:nth-child(2){width:420px;height:420px;right:-120px;bottom:-160px;background:#db2777;opacity:.55}
+/* sidebar */
+.side{position:relative;padding:20px 14px;display:flex;flex-direction:column;gap:4px;background:linear-gradient(180deg,#2a1065,#160b3a);border-right:1px solid rgba(167,139,250,.35)}
+.logo{display:flex;align-items:center;gap:10px;font-weight:900;font-size:18px;padding:0 8px 18px}
+.mark{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;background:linear-gradient(135deg,#8b5cf6,#ec4899);box-shadow:0 0 16px rgba(236,72,153,.7);font-size:16px;flex:none}
+.pro{font-size:11px;padding:1px 6px;border-radius:8px;background:linear-gradient(90deg,#f59e0b,#ec4899);max-width:60px;overflow:hidden}
+.nv{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:20px;font-size:15px;opacity:.85;white-space:nowrap}
+.nv.on{opacity:1;background:linear-gradient(90deg,#8b5cf6,#ec4899);box-shadow:0 0 18px rgba(236,72,153,.55)}
+.up{margin-top:auto;padding:14px;border-radius:18px;background:linear-gradient(135deg,rgba(139,92,246,.5),rgba(236,72,153,.5));border:1px solid rgba(255,255,255,.3);font-size:13px;line-height:1.4;max-height:120px;overflow:hidden}
+/* main */
+.main{position:relative;padding:24px 28px 64px;display:flex;flex-direction:column;gap:20px;align-items:center}
+.wrap{width:100%;max-width:860px;display:flex;flex-direction:column;gap:20px;flex:1}
+.hd{display:flex;align-items:center;gap:14px}
+.hd .tt{margin-right:auto}
+.h1{font-size:28px;font-weight:900;letter-spacing:-.03em;line-height:1.1;margin:0}
+.h1 .a{background:linear-gradient(90deg,#c4b5fd,#f472b6);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hs{font-size:14px;opacity:.8;margin:6px 0 0}
+.aib{padding:9px 16px;border-radius:20px;background:linear-gradient(90deg,#8b5cf6,#ec4899);box-shadow:0 0 18px rgba(236,72,153,.6);font-size:14px;white-space:nowrap;max-width:200px;overflow:hidden}
+.bell{position:relative;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.1);font-size:16px}
+.bell .n{position:absolute;right:-8px;top:-6px;font-size:10px;padding:0 5px;border-radius:8px;background:#ef4444;box-shadow:0 0 10px #ef4444;line-height:16px}
+.av{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-size:14px;background:linear-gradient(135deg,#f59e0b,#ec4899);box-shadow:0 0 14px rgba(245,158,11,.6)}
+/* stats */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.st{padding:16px;border-radius:20px;border:1px solid rgba(167,139,250,.6);background:rgba(76,29,149,.35);box-shadow:0 0 22px rgba(139,92,246,.4);overflow:hidden;max-height:170px}
+.st .k{font-size:13px;opacity:.8;display:flex;align-items:center;gap:6px;white-space:nowrap}
+.st .v{font-size:26px;font-weight:900;line-height:1.3;margin:4px 0 2px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.st .c{font-size:12px;color:#4ade80;white-space:nowrap}
+.spark{display:block;width:100%;height:34px;margin-top:8px;max-height:34px;overflow:visible}
+.spark path{fill:none;stroke-width:2.5}
+/* panels */
+.pans{display:grid;grid-template-columns:1fr 1fr;gap:16px;flex:1}
+.pan{padding:18px;border-radius:20px;border:1px solid rgba(167,139,250,.6);background:rgba(76,29,149,.3);box-shadow:0 0 22px rgba(139,92,246,.35);display:flex;flex-direction:column;overflow:hidden}
+.pan h3{margin:0 0 12px;font-size:16px;font-weight:900;display:flex;align-items:center;gap:8px;white-space:nowrap}
+.pan h3 .meta{margin-left:auto;font-size:12px;font-weight:400;opacity:.7}
+.chart{flex:1;display:flex;align-items:flex-end;gap:6px;padding-top:24px;position:relative}
+.chart .col{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;height:100%;justify-content:flex-end}
+.chart .bb{width:100%;border-radius:6px 6px 0 0;background:hsl(var(--h) 85% 62%);box-shadow:0 0 12px hsl(var(--h) 85% 62% / .7)}
+.chart .d{font-size:11px;opacity:.65;font-family:"Inter",sans-serif;white-space:nowrap}
+.chart .tip{position:absolute;top:0;right:0;font-size:12px;opacity:0;white-space:nowrap}
+.body{flex:1;display:grid}.body>*{grid-area:1/1}
+.donut{display:flex;align-items:center;gap:20px}
+.ring{width:150px;height:150px;border-radius:50%;flex:none;background:conic-gradient(#a78bfa 0 32%,#f472b6 0 55%,#60a5fa 0 73%,#facc15 0 88%,#34d399 0);-webkit-mask:radial-gradient(circle,transparent 46%,#000 47%);mask:radial-gradient(circle,transparent 46%,#000 47%);box-shadow:0 0 30px rgba(244,114,182,.5)}
+.dl{font-size:13px;line-height:2;opacity:.9}
+.list{opacity:0;display:flex;flex-direction:column;font-family:"Inter","Noto Sans SC",sans-serif}
+.row{display:grid;grid-template-columns:14px 1fr auto;gap:10px;align-items:center;height:44px;border-top:1px solid rgba(24,24,27,.08);font-size:14px}
+.row:first-child{border-top:0}
+.row .who{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .who small{color:#71717a;font-size:13px;margin-left:6px}
+.row .amt{font-variant-numeric:tabular-nums;text-align:right}
+.dot{width:10px;height:10px;border-radius:50%;border:2px solid #3f7d4e}
+.dot.ok{background:#3f7d4e}
+/* swaps, icons, exits */
+.sw{display:inline-grid;position:relative}.sw>*{grid-area:1/1}
+.sw .b{opacity:0;filter:blur(8px)}
+.ic{display:inline-grid;width:20px;height:20px;place-items:center;flex:none}.ic>*{grid-area:1/1}
+.ic svg{width:18px;height:18px;opacity:0;stroke:currentColor;fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+/* tags */
+.tags{position:absolute;left:28px;right:28px;bottom:14px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;z-index:5;font-family:"Noto Sans SC",sans-serif}
+.tags span{background:var(--red);color:#fff;font-size:14px;line-height:1.4;padding:4px 10px;border-radius:6px;box-shadow:0 2px 8px rgba(0,0,0,.25);animation:tin .4s both}
+.tags span:nth-child(2){animation-delay:.12s}.tags span:nth-child(3){animation-delay:.24s}.tags span:nth-child(4){animation-delay:.36s}.tags span:nth-child(5){animation-delay:.48s}
+.tags .h{background:#18181b}
+@keyframes tin{from{opacity:0;transform:translateY(-6px)}}
+/* step 1: type */
+.s1{font-family:"Inter","Noto Sans SC",sans-serif}
+.s1 .h1{font-weight:600;letter-spacing:0;line-height:1.35;font-size:24px}
+.s1 .logo,.s1 .pan h3{font-weight:600}
+.s1 .st .v{font-weight:500;font-size:28px}
+.s1 .hs{line-height:1.6}
+.s1 .nv{font-size:14px}
+/* step 2: copy */
+.s2 .sw .a{opacity:0;filter:blur(8px);position:absolute;left:0;top:0;white-space:nowrap}.s2 .sw .b{opacity:1;filter:none}
+.s2 .x2{opacity:0;max-width:0;padding:0;border-width:0;margin:0}
+.s2 .stats{grid-template-columns:repeat(3,1fr) 0fr;gap:16px 16px}
+.s2 .stats{margin-right:-16px}
+.s2 .donut{opacity:0;filter:blur(8px)}.s2 .list{opacity:1}
+.s2 .bell .n{opacity:0}
+/* step 3: colour */
+.s3{background:#f7f7f8;color:#18181b}
+.s3 .glow{opacity:0}
+.s3 .side{background:#fff;border-color:rgba(24,24,27,.08)}
+.s3 .nv{color:#52525b;opacity:1}
+.s3 .nv.on{background:#f0f0f2;box-shadow:none;color:#18181b}
+.s3 .mark{background:#3f7d4e;box-shadow:none;color:#fff}
+.s3 .pro,.s3 .up{background:#f0f0f2;border-color:transparent;color:#52525b}
+.s3 .h1 .a,.s3 .h1 .b{background:none;color:#18181b}
+.s3 .hs{opacity:1;color:#52525b}
+.s3 .aib{background:#18181b;box-shadow:none;color:#fff}
+.s3 .bell{background:transparent;color:#52525b}
+.s3 .av{background:#e4e4e7;box-shadow:none;color:#52525b}
+.s3 .st,.s3 .pan{background:#fff;border-color:rgba(24,24,27,.08);box-shadow:0 1px 2px rgba(0,0,0,.05)}
+.s3 .st .k{color:#52525b;opacity:1}
+.s3 .st .c{color:#16a34a}
+.s3 .spark path{stroke:#a1a1aa}
+.s3 .chart .bb{background:#d4d4d8;box-shadow:none}
+.s3 .chart .now .bb{background:#3f7d4e}
+.s3 .chart .d{color:#71717a;opacity:1}
+.s3 .pan h3 .meta{color:#71717a;opacity:1}
+/* step 4: icons and components */
+.s4 .ic .e{opacity:0}.s4 .ic svg{opacity:1}
+.s4 .nv .ic,.s4 .st .k .ic{color:#71717a}
+.s4 .nv.on .ic{color:#18181b}
+.s4 .x4{opacity:0;max-width:0;max-height:0;padding:0;border-width:0;margin:0}
+.s4 .spark{opacity:0;max-height:0;margin:0}
+.s4 .nv{border-radius:8px}
+.s4 .mark{border-radius:8px}
+.s4 .st,.s4 .pan{border-radius:12px}
+.s4 .aib{border-radius:8px}
+.s4 .pan h3 .ic{width:0;margin-right:-8px}
+/* step 5: layout and focal point */
+.s5 .wrap{max-width:1100px}
+.s5 .stats{grid-template-columns:1.5fr 1fr 1fr 0fr}
+.s5 .st:first-child .v{font-size:32px}
+.s5 .pans{grid-template-columns:1.85fr 1fr}
+.s5 .chart .tip{opacity:1}
+.s5 .chart .now .d{color:#18181b;font-weight:500}
+.s5 .live{opacity:1;max-width:200px}
+.live{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:#52525b;opacity:0;max-width:0;overflow:hidden;white-space:nowrap;font-weight:400;font-family:"Inter","Noto Sans SC",sans-serif}
+.live i{width:8px;height:8px;border-radius:50%;border:2px solid #3f7d4e}
+@media (prefers-reduced-motion:reduce){.stage *,.stage{transition:none!important}.tags span{animation:none}}
+</style>
+
+<div class="band">
+  <div class="chrome">
+    <h1 class="t">后台页，五步去掉 AI 味</h1>
+    <p class="lead">下面是 AI 一键生成的生鲜店后台首页：问候语标题、发光统计卡、彩虹柱状图，内容缩在屏幕中间。点下面的步骤，看它变成店长每天真会打开的那一页，红色标签是每一步改了什么。</p>
+  </div>
+  <div class="frame">
+    <div class="bar chrome"><i></i><i></i><i></i><span>admin.linlixian.example</span></div>
+    <div class="fit" id="fit">
+      <div class="stage" id="stage">
+        <div class="glow"><b></b><b></b></div>
+        <aside class="side">
+          <div class="logo"><span class="mark"><span class="sw"><span class="a">🚀</span><span class="b">鲜</span></span></span>邻里鲜<span class="pro x4">AI Pro</span></div>
+          <div class="nv on"><span class="ic"><span class="e">🏠</span><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9H4z"/><path d="M10 20v-5h4v5"/></svg></span><span class="sw"><span class="a">智能驾驶舱</span><span class="b">今日</span></span></div>
+          <div class="nv"><span class="ic"><span class="e">📦</span><svg viewBox="0 0 24 24"><path d="M4 8l8-4 8 4v8l-8 4-8-4z"/><path d="M4 8l8 4 8-4M12 12v8"/></svg></span>订单</div>
+          <div class="nv"><span class="ic"><span class="e">🛒</span><svg viewBox="0 0 24 24"><path d="M5 5h14v14H5z"/><path d="M5 10h14"/></svg></span><span class="sw"><span class="a">商品中心</span><span class="b">商品和库存</span></span></div>
+          <div class="nv"><span class="ic"><span class="e">👥</span><svg viewBox="0 0 24 24"><circle cx="9" cy="9" r="3"/><path d="M3 19c0-3 3-5 6-5s6 2 6 5"/><path d="M16 6a3 3 0 010 6M18 14c2 1 3 3 3 5"/></svg></span><span class="sw"><span class="a">会员运营</span><span class="b">顾客</span></span></div>
+          <div class="nv"><span class="ic"><span class="e">📊</span><svg viewBox="0 0 24 24"><path d="M5 19V11M12 19V5M19 19v-6"/></svg></span><span class="sw"><span class="a">AI 数据洞察</span><span class="b">报表</span></span></div>
+          <div class="nv"><span class="ic"><span class="e">⚙️</span><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/></svg></span>设置</div>
+          <div class="up x4">💎 升级 PRO 解锁全部 AI 能力，开启智能经营新时代！</div>
+        </aside>
+        <div class="main">
+          <div class="tags" id="tags"></div>
+          <div class="wrap">
+            <div class="hd">
+              <div class="tt">
+                <h2 class="h1"><span class="sw"><span class="a">Hi，欢迎回来！👋 今天也要元气满满哦～</span><span class="b">12 月 2 日 周三</span></span> <span class="live"><i></i>18:00 截单</span></h2>
+                <p class="hs"><span class="sw"><span class="a">AI 智能驾驶舱，全方位赋能您的门店经营，助力业绩腾飞！！</span><span class="b">还有 3 单没备货，最早一单 17:30 自提。</span></span></p>
+              </div>
+              <span class="aib x4">✨ AI 一键分析</span>
+              <span class="bell"><span class="ic"><span class="e">🔔</span><svg viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0112 0v5l2 2H4z"/><path d="M10 20a2 2 0 004 0"/></svg></span><span class="n">99+</span></span>
+              <span class="av"><span class="sw"><span class="a">😎</span><span class="b">周</span></span></span>
+            </div>
+            <div class="stats">
+              <div class="st"><div class="k"><span class="ic"><span class="e">💰</span><svg viewBox="0 0 24 24"><path d="M7 4l5 7 5-7M6 12h12M6 16h12M12 11v9"/></svg></span><span class="sw"><span class="a">今日销售额</span><span class="b">今日销售额</span></span></div><div class="v"><span class="sw"><span class="a">¥12,345.67</span><span class="b">¥8,426.50</span></span></div><div class="c"><span class="sw"><span class="a">📈 +12%!</span><span class="b">较上周三 +6.2%</span></span></div><svg class="spark" viewBox="0 0 100 30" preserveAspectRatio="none"><path d="M0 24 15 18 30 21 45 10 60 14 75 6 100 4" stroke="#f472b6"/></svg></div>
+              <div class="st"><div class="k"><span class="ic"><span class="e">📦</span><svg viewBox="0 0 24 24"><path d="M4 8l8-4 8 4v8l-8 4-8-4z"/><path d="M4 8l8 4 8-4M12 12v8"/></svg></span><span class="sw"><span class="a">订单总量</span><span class="b">今日订单</span></span></div><div class="v"><span class="sw"><span class="a">1,234</span><span class="b">213 单</span></span></div><div class="c"><span class="sw"><span class="a">🔥 +8%!</span><span class="b">较上周三 +11 单</span></span></div><svg class="spark" viewBox="0 0 100 30" preserveAspectRatio="none"><path d="M0 20 15 22 30 12 45 16 60 8 75 12 100 6" stroke="#60a5fa"/></svg></div>
+              <div class="st"><div class="k"><span class="ic"><span class="e">👥</span><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg></span><span class="sw"><span class="a">新增用户</span><span class="b">待备货</span></span></div><div class="v"><span class="sw"><span class="a">5,678</span><span class="b">3 单</span></span></div><div class="c"><span class="sw"><span class="a">✨ 持续增长中</span><span class="b">已备 210 单</span></span></div><svg class="spark" viewBox="0 0 100 30" preserveAspectRatio="none"><path d="M0 26 20 20 40 22 60 12 80 10 100 2" stroke="#facc15"/></svg></div>
+              <div class="st x2"><div class="k"><span class="ic"><span class="e">⭐</span></span>好评率</div><div class="v">99.9%</div><div class="c">🏆 行业第一</div><svg class="spark" viewBox="0 0 100 30" preserveAspectRatio="none"><path d="M0 10 25 8 50 9 75 5 100 4" stroke="#34d399"/></svg></div>
+            </div>
+            <div class="pans">
+              <div class="pan">
+                <h3><span class="ic"><span class="e">📊</span></span><span class="sw"><span class="a">销售趋势分析</span><span class="b">近 14 天销售额</span></span><span class="meta"><span class="sw"><span class="a">AI 实时生成 ✨</span><span class="b">单位：元</span></span></span></h3>
+                <div class="chart" id="chart"><span class="tip">今天 ¥8,426.50</span></div>
+              </div>
+              <div class="pan">
+                <h3><span class="ic"><span class="e">🥧</span></span><span class="sw"><span class="a">品类占比</span><span class="b">今日订单</span></span><span class="meta"><span class="sw"><span class="a">全方位洞察</span><span class="b">空心点是待备货</span></span></span></h3>
+                <div class="body">
+                  <div class="donut"><div class="ring"></div><div class="dl">🍓 水果 32%<br>🥬 蔬菜 23%<br>🥩 肉禽 18%<br>🥛 乳品 15%<br>🍞 其他 12%</div></div>
+                  <div class="list">
+                    <div class="row"><i class="dot"></i><span class="who">王阿姨<small>3 号楼，17:30 自提</small></span><span class="amt">¥86.00</span></div>
+                    <div class="row"><i class="dot"></i><span class="who">陈先生<small>7 号楼，18:00 自提</small></span><span class="amt">¥142.30</span></div>
+                    <div class="row"><i class="dot"></i><span class="who">刘婷<small>18:30 送货上门</small></span><span class="amt">¥58.90</span></div>
+                    <div class="row"><i class="dot ok"></i><span class="who">赵叔<small>2 号楼，已自提</small></span><span class="amt">¥33.50</span></div>
+                    <div class="row"><i class="dot ok"></i><span class="who">孙悦<small>送货上门，已送达</small></span><span class="amt">¥204.80</span></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="ctl chrome" id="ctl"></div>
+  <p class="note chrome">示例页面和数据都是虚构的。规则来自 no-more-ai：一套给 Claude Code / Codex 用的中文界面去 AI 味技能。</p>
+</div>
+
+<script>
+{
+const steps=[
+ {n:'原始',t:[]},
+ {n:'1 排版',t:['字体回退 → 思源黑体 + Inter','标题 900 字重 → 600','数字特粗 → 500 等宽数字','字距 −0.03em → 0']},
+ {n:'2 文案',t:['问候语标题 → 日期','「赋能」→ 还剩几单没备货','「+12%!」→ 较上周三','「好评率 99.9%」→ 删','品类饼图 → 要处理的订单']},
+ {n:'3 颜色',t:['紫色渐变侧栏 → 白底','彩虹发光柱子 → 灰色，只亮今天','强调色只留一个苔绿']},
+ {n:'4 图标组件',t:['emoji → 线条图标','统计卡迷你图 → 删','「AI 一键分析」「升级 PRO」→ 删','胶囊圆角 → 8 到 12px']},
+ {n:'5 布局重点',t:['中间窄栏 → 铺满内容区','统计卡有主有次','图表占三分之二，列表在旁','记号：空心点 = 待备货']}
+];
+const vals=[6120,5840,7230,6980,7410,8890,9120,6350,6010,7020,7480,8960,9310,8426.5];
+const chart=document.getElementById('chart');const mx=Math.max(...vals);
+vals.forEach((v,i)=>{const day=new Date(2026,11,2-13+i);const c=document.createElement('div');c.className='col'+(i===13?' now':'');c.innerHTML=`<div class="bb" style="--h:${(i*26+260)%360};height:${Math.round(v/mx*100)}%"></div><span class="d">${i%2===1||i===13?(i===13?'今天':(day.getMonth()+1)+'/'+day.getDate()):'&nbsp;'}</span>`;chart.appendChild(c)});
+const stage=document.getElementById('stage'),fit=document.getElementById('fit'),ctl=document.getElementById('ctl'),tags=document.getElementById('tags');
+let cur=0,timer=null;
+if(location.hash==='#video')document.body.classList.add('video');
+ctl.innerHTML=steps.map((s,i)=>`<button type="button" data-i="${i}">${s.n}</button>`).join('')+'<span class="sp"></span><button type="button" id="ab">前后对比</button><button type="button" id="play">自动播放</button>';
+function go(i){
+  cur=i;
+  for(let k=1;k<=5;k++)stage.classList.toggle('s'+k,k<=i);
+  ctl.querySelectorAll('[data-i]').forEach(b=>b.setAttribute('aria-current',+b.dataset.i===i));
+  const s=steps[i];
+  tags.innerHTML=`<span class="h">${i?s.n:'AI 一键生成的原版'}</span>`+s.t.map(x=>`<span>${x}</span>`).join('');
+}
+ctl.addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(b){stop();go(+b.dataset.i)}});
+document.getElementById('ab').onclick=()=>{stop();go(cur===5?0:5)};
+function stop(){clearInterval(timer);timer=null;document.getElementById('play').textContent='自动播放'}
+function play(){if(timer){stop();return}go(0);document.getElementById('play').textContent='暂停';timer=setInterval(()=>{if(cur>=5){stop();return}go(cur+1)},2600)}
+document.getElementById('play').onclick=play;
+document.addEventListener('keydown',e=>{if(e.key==='ArrowRight'&&cur<5){stop();go(cur+1)}if(e.key==='ArrowLeft'&&cur>0){stop();go(cur-1)}});
+function scale(){const w=fit.clientWidth,k=w/1280;stage.style.transform=`scale(${k})`;fit.style.height=720*k+'px'}
+new ResizeObserver(scale).observe(fit);scale();
+go(0);
+window.demo={go,steps};
+}
+</script>

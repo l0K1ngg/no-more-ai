@@ -1,0 +1,217 @@
+<title>课程页去 AI 味</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="../assets/fonts/fonts.css">
+<style>
+/* VOICE work: a before/after demo for developers
+   IDEA an AI-made Chinese course page cleaning itself up step by step, like a redline review
+   PICTURE the page itself in a browser frame, morphing between steps, with red change tags
+   COLOUR chrome: white / near-black ink, one red for redlines; the demo page owns its own palette
+   TYPE Noto Sans SC + Inter, JetBrains Mono in the code card
+   LAYOUT laptop: stage full width under a short title, stepper under it; phone: same order, stage scaled */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#111113);--ink:light-dark(#18181b,#ececee);--mute:light-dark(#62626b,#a1a1a8);--line:light-dark(#e4e4e7,#2a2a2e);--chip:light-dark(#f4f4f5,#1c1c1f);--red:#d63b2a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Inter","Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif;overflow-x:clip;text-autospace:normal}
+.band{max-width:1320px;margin:0 auto;padding-block:clamp(20px,3vw,40px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+h1.t{font-size:clamp(28px,4vw,40px);line-height:1.3;font-weight:600;margin:0 0 6px}
+.lead{color:var(--mute);margin:0 0 20px;max-width:46em}
+.frame{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--chip)}
+.bar{display:flex;align-items:center;gap:6px;padding:8px 12px;border-bottom:1px solid var(--line);font-size:13px;color:var(--mute)}
+.bar i{width:10px;height:10px;border-radius:50%;background:var(--line)}
+.bar span{margin-left:8px}
+.fit{position:relative;overflow:hidden}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:16px}
+.ctl button{font:inherit;font-size:14px;padding:8px 14px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;min-height:40px}
+.ctl button:hover{background:var(--chip)}
+.ctl button[aria-current=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.ctl .sp{flex:1}
+.note{font-size:13px;color:var(--mute);margin-top:14px}
+.video .chrome{display:none}
+/* ---------- the demo page: step 0 is the AI version ---------- */
+.stage{width:1280px;height:720px;position:absolute;left:0;top:0;transform-origin:0 0;overflow:hidden;font-family:"Arial Black",Arial,sans-serif;color:#fff;background:#06122b;transition:background-color .7s,color .7s}
+.stage *{transition:opacity .5s,filter .5s,background-color .7s,color .7s,border-color .7s,box-shadow .7s,border-radius .6s,letter-spacing .6s,line-height .6s,font-size .6s,padding .6s,gap .6s,max-height .6s,max-width .6s,grid-template-columns .8s,transform .6s,background-size .8s}
+.glow{position:absolute;inset:0;pointer-events:none}
+.glow b{position:absolute;border-radius:50%;filter:blur(80px)}
+.glow b:nth-child(1){width:520px;height:520px;left:-140px;top:-180px;background:#0ea5e9;opacity:.7}
+.glow b:nth-child(2){width:480px;height:480px;right:-120px;top:60px;background:#8b5cf6;opacity:.75}
+.glow b:nth-child(3){width:360px;height:360px;left:460px;bottom:-200px;background:#22d3ee;opacity:.5}
+.site{position:relative;height:100%;padding:0 72px;display:flex;flex-direction:column}
+.nav{display:flex;align-items:center;height:68px;gap:28px;font-size:15px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:900;font-size:20px;margin-right:auto;white-space:nowrap}
+.mark{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:linear-gradient(135deg,#22d3ee,#8b5cf6);box-shadow:0 0 18px rgba(34,211,238,.7);font-size:18px}
+.nav a{opacity:.85}
+.nbtn{padding:8px 18px;border-radius:19px;background:linear-gradient(90deg,#22d3ee,#8b5cf6);box-shadow:0 0 16px rgba(34,211,238,.7);font-size:14px}
+.hero{display:grid;grid-template-columns:1fr 0fr;align-items:center;gap:0;flex:1;padding-top:4px}
+.copy{text-align:center;display:flex;flex-direction:column;align-items:center;gap:16px}
+.badge{display:inline-block;padding:6px 16px;border-radius:15px;border:1px solid #f97316;background:rgba(249,115,22,.2);box-shadow:0 0 14px rgba(249,115,22,.6);font-size:13px;max-height:40px;overflow:hidden;white-space:nowrap}
+.h1{text-wrap:balance;font-size:54px;font-weight:900;letter-spacing:-.04em;line-height:1.05;margin:0;max-width:1000px}
+.h1 .a{background:linear-gradient(90deg,#67e8f9,#a78bfa,#f0abfc);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{font-size:17px;line-height:1.45;max-width:760px;opacity:.85;margin:0}
+.ctas{display:flex;gap:12px;align-items:center}
+.btn{display:flex;align-items:center;gap:8px;padding:12px 22px;border-radius:24px;font-size:15px;max-width:240px;overflow:hidden;white-space:nowrap;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.08)}
+.btn.p{background:linear-gradient(90deg,#f97316,#ec4899);border-color:transparent;box-shadow:0 0 22px rgba(249,115,22,.6)}
+.price{font-size:14px;opacity:0;max-width:0;overflow:hidden;white-space:nowrap}
+.proof{font-size:14px;opacity:.8;max-height:30px;overflow:hidden}
+.lab{font-size:13px;letter-spacing:.6em;opacity:.7;text-align:center;margin:6px 0 10px}
+.feats{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;padding-bottom:62px}
+.card{padding:18px;border-radius:22px;border:1px solid rgba(103,232,249,.6);background:rgba(14,116,144,.25);box-shadow:0 0 24px rgba(34,211,238,.35);max-height:160px;overflow:hidden}
+.card h3{margin:0 0 6px;font-size:18px;font-weight:900;display:flex;align-items:center;gap:8px;white-space:nowrap}
+.card p{margin:0;font-size:14px;line-height:1.45;opacity:.8}
+.num{font-family:"Inter",sans-serif;font-variant-numeric:tabular-nums;font-size:13px;font-weight:500;color:#71717a;opacity:0;max-width:0;overflow:hidden;white-space:nowrap}
+.art{opacity:0;transform:translateX(40px);position:relative;max-height:0}
+/* code card */
+.code{background:#fff;border:1px solid rgba(24,24,27,.1);border-radius:12px;color:#18181b;font-family:"Inter","Noto Sans SC",sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.06);overflow:hidden}
+.code .top{display:flex;align-items:center;gap:10px;padding:10px 16px;border-bottom:1px solid rgba(24,24,27,.08);font-size:13px;color:#52525b}
+.code .top b{font-weight:500;color:#18181b}
+.code .top .tm{margin-left:auto;font-variant-numeric:tabular-nums}
+.code pre{margin:0;padding:16px 16px 12px;font:14px/1.7 "JetBrains Mono",ui-monospace,monospace;color:#27272a;white-space:pre}
+.code .ln{color:#a1a1aa;display:inline-block;width:22px}
+.code .kw{color:#7c3aed}.code .st{color:#15803d}.code .cm{color:#71717a}
+.out{margin:0 16px 16px;padding:10px 12px;border-radius:8px;background:#f4f4f5;font:14px/1.6 "JetBrains Mono",ui-monospace,monospace;color:#18181b}
+.out span{color:#71717a;font-family:"Inter","Noto Sans SC",sans-serif;font-size:12px;display:block}
+.memo{position:absolute;right:-18px;bottom:-34px;width:250px;padding:12px 14px;border-radius:4px;background:#fff6bf;color:#3f3a1d;font-size:13px;line-height:1.6;box-shadow:0 6px 16px rgba(0,0,0,.08);transform:rotate(2deg);font-family:"Noto Sans SC",sans-serif}
+/* swaps, icons, exits */
+.sw{display:inline-grid;position:relative}.sw>*{grid-area:1/1}
+.sw .b{opacity:0;filter:blur(8px)}
+.ic{display:inline-grid;width:22px;height:22px;place-items:center}.ic>*{grid-area:1/1}
+.hl{background:linear-gradient(transparent 58%,#ffe066 58%,#ffe066 92%,transparent 92%) no-repeat 0 0/0% 100%}
+/* tags */
+.tags{position:absolute;left:72px;right:72px;bottom:14px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;z-index:5;font-family:"Noto Sans SC",sans-serif}
+.tags span{background:var(--red);color:#fff;font-size:14px;line-height:1.4;padding:4px 10px;border-radius:6px;box-shadow:0 2px 8px rgba(0,0,0,.25);animation:tin .4s both}
+.tags span:nth-child(2){animation-delay:.12s}.tags span:nth-child(3){animation-delay:.24s}.tags span:nth-child(4){animation-delay:.36s}.tags span:nth-child(5){animation-delay:.48s}
+.tags .h{background:#18181b}
+@keyframes tin{from{opacity:0;transform:translateY(-6px)}}
+/* step 1: type */
+.s1{font-family:"Inter","Noto Sans SC",sans-serif}
+.s1 .h1{font-weight:600;letter-spacing:0;line-height:1.3;font-size:46px}
+.s1 .logo,.s1 .card h3{font-weight:600}
+.s1 .sub{line-height:1.75}
+.s1 .lab{letter-spacing:0}
+.s1 .card p{line-height:1.7}
+/* step 2: copy */
+.s2 .sw .a{opacity:0;filter:blur(8px);position:absolute;left:0;top:0;white-space:nowrap}.s2 .h1 .sw .a,.s2 .sub .sw .a,.s2 .card p .sw .a{white-space:normal;width:100%}.s2 .sw .b{opacity:1;filter:none}
+.s2 .proof,.s2 .x2{opacity:0;max-height:0}
+.s2 .card.x2{padding:0;border-width:0;margin:0}
+.s2 .feats{grid-template-columns:repeat(3,1fr) 0fr;margin-right:-18px}
+.s2 .price{opacity:.8;max-width:240px;margin-left:8px}
+/* step 3: colour */
+.s3{background:#f7f7f5;color:#18181b}
+.s3 .glow{opacity:0}
+.s3 .h1 .a,.s3 .h1 .b{background:none;color:#18181b}
+.s3 .mark{background:#18181b;box-shadow:none;color:#fff}
+.s3 .nbtn,.s3 .btn.p{background:#18181b;color:#fff;box-shadow:none}
+.s3 .btn{border-color:rgba(24,24,27,.18);background:transparent}
+.s3 .badge{border-color:rgba(24,24,27,.2);background:transparent;box-shadow:none}
+.s3 .card{background:#fff;border-color:rgba(24,24,27,.1);box-shadow:none}
+.s3 .sub,.s3 .card p,.s3 .price{opacity:1;color:#52525b}
+.s3 .lab{color:#71717a;opacity:1}
+/* step 4: icons and components */
+.s4 .ic{opacity:0;max-width:0;width:0;height:0;max-height:0;margin:0}
+.s4 .num{opacity:1;max-width:120px}
+.s4 .card h3{flex-direction:column;align-items:flex-start;gap:0}
+.s4 .badge,.s4 .x4{opacity:0;max-height:0;max-width:0;padding:0;border-width:0;margin:0}
+.s4 .ctas{gap:4px}
+.s4 .btn,.s4 .nbtn,.s4 .mark{border-radius:8px}
+.s4 .btn.q{border-color:transparent}
+.s4 .card{border-radius:12px}
+/* step 5: layout and highlighter */
+.s5 .hero{grid-template-columns:1fr 520px;gap:56px}
+.s5 .copy{text-align:left;align-items:flex-start}.s5 .h1 .sw{display:block}
+.s5 .art{opacity:1;transform:none;max-height:420px}
+.s5 .lab{text-align:left}
+.s5 .hl{background-size:100% 100%}
+.s5 .h1{font-size:44px}
+@media (prefers-reduced-motion:reduce){.stage *,.stage{transition:none!important}.tags span{animation:none}}
+</style>
+
+<div class="band">
+  <div class="chrome">
+    <h1 class="t">课程页，五步去掉 AI 味</h1>
+    <p class="lead">下面是 AI 一键生成的编程课程页：「开启逆袭之旅」、限时 1 折、98% 就业率、发光的 emoji 卡片。点下面的步骤，看它变成一页能让人判断「这课适不适合我」的介绍，红色标签是每一步改了什么。</p>
+  </div>
+  <div class="frame">
+    <div class="bar chrome"><i></i><i></i><i></i><span>xiaobu.example/python</span></div>
+    <div class="fit" id="fit">
+      <div class="stage" id="stage">
+        <div class="glow"><b></b><b></b><b></b></div>
+        <div class="tags" id="tags"></div>
+        <div class="site">
+          <div class="nav">
+            <div class="logo"><span class="mark"><span class="sw"><span class="a">🧠</span><span class="b">步</span></span></span>小步编程<span class="x4">&nbsp;AI 学院</span></div>
+            <a>课程</a><a>练习</a><a>社区</a><span class="nbtn"><span class="sw"><span class="a">免费领取 🎁</span><span class="b">登录</span></span></span>
+          </div>
+          <div class="hero">
+            <div class="copy">
+              <span class="badge">🔥 限时 1 折 · 仅剩 3 天 ⏰</span>
+              <h2 class="h1"><span class="sw"><span class="a">AI赋能零基础编程,开启你的Python逆袭之旅!🚀</span><span class="b">12 节课，写出你的<br><span class="hl">第一个 Python 小工具</span></span></span></h2>
+              <p class="sub"><span class="sw"><span class="a">全网最全、最系统、最易懂的Python课程,AI智能伴学全程赋能,助你轻松拿下高薪offer!!</span><span class="b">每节课 20 分钟视频加一道练习。最后一课写一个脚本，把一年的消费记录汇总成月报。</span></span></p>
+              <div class="ctas">
+                <span class="btn p"><span class="sw"><span class="a">立即抢购 ¥99 🔥</span><span class="b">免费试听第 1 课</span></span></span>
+                <span class="btn q"><span class="sw"><span class="a">免费试听</span><span class="b">看完整目录</span></span></span>
+                <span class="btn x4">加入社群</span>
+                <span class="btn x4">咨询顾问</span>
+                <span class="price">全课 ¥99，试听后再决定</span>
+              </div>
+              <div class="proof">👨‍🎓 10万+ 学员 · 98% 就业率 · ⭐ 4.99 分</div>
+            </div>
+            <div class="art">
+              <div class="code">
+                <div class="top"><b>第 7 课　用循环算合计</b><span>练习 3 / 4</span><span class="tm">18:42</span></div>
+<pre><span class="ln">1</span>total = <span class="st">0</span>
+<span class="ln">2</span><span class="kw">for</span> row <span class="kw">in</span> rows:
+<span class="ln">3</span>    total += row[<span class="st">"金额"</span>]
+<span class="ln">4</span>
+<span class="ln">5</span><span class="kw">print</span>(<span class="st">f"本月合计 {total:.2f} 元"</span>)</pre>
+                <div class="out"><span>运行结果</span>本月合计 3286.40 元</div>
+              </div>
+              <div class="memo"><span class="hl">f"..."</span> 是格式化字符串，第 4 课讲过。<br><span class="hl">:.2f</span> 表示保留两位小数。</div>
+            </div>
+          </div>
+          <div class="lab"><span class="sw"><span class="a">课程亮点</span><span class="b">12 节课分三段</span></span></div>
+          <div class="feats">
+            <div class="card"><h3><span class="ic">🤖</span><span class="num">第 1–3 课</span><span class="sw"><span class="a">AI 智能伴学</span><span class="b">变量和输入输出</span></span></h3><p><span class="sw"><span class="a">7×24小时AI助教,秒级答疑,学习效率提升300%!</span><span class="b">装好 Python，写出会问你名字的程序。</span></span></p></div>
+            <div class="card"><h3><span class="ic">📚</span><span class="num">第 4–8 课</span><span class="sw"><span class="a">海量课程</span><span class="b">列表、字典和循环</span></span></h3><p><span class="sw"><span class="a">1000+精品课时,全方位覆盖所有知识点!</span><span class="b">用一份真实的消费记录练习分类和求和。</span></span></p></div>
+            <div class="card"><h3><span class="ic">💼</span><span class="num">第 9–12 课</span><span class="sw"><span class="a">就业保障</span><span class="b">读写表格，做出月报</span></span></h3><p><span class="sw"><span class="a">名企内推,不就业全额退款,高薪offer不是梦!</span><span class="b">读 Excel、按月汇总，导出一张月报表。</span></span></p></div>
+            <div class="card x2"><h3><span class="ic">🎁</span>超值福利</h3><p>报名即送价值2999元学习大礼包!</p></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="ctl chrome" id="ctl"></div>
+  <p class="note chrome">示例页面和数据都是虚构的。规则来自 no-more-ai：一套给 Claude Code / Codex 用的中文界面去 AI 味技能。</p>
+</div>
+
+<script>
+{
+const steps=[
+ {n:'原始',t:[]},
+ {n:'1 排版',t:['字体回退 → 思源黑体','标题 900 字重 → 600','字距 −0.04em → 0','行高 1.05 → 1.3','小标签宽字距 → 0']},
+ {n:'2 文案',t:['「开启逆袭之旅」→ 学完能做出什么','「全网最全」→ 每课多长、练什么','「98% 就业率」→ 删，无法核实','卖点卡片 → 三段课程大纲']},
+ {n:'3 颜色',t:['深蓝夜空和光斑 → 纸白','青紫渐变字 → 墨色','发光卡片 → 细线卡片']},
+ {n:'4 图标组件',t:['emoji → 课次编号','「限时 1 折」倒计时 → 删','四个按钮 → 一主一次','胶囊圆角 → 8 到 12px']},
+ {n:'5 布局重点',t:['全部居中 → 左文右图','加一节真实课的代码和结果','记号：荧光笔划重点']}
+];
+const stage=document.getElementById('stage'),fit=document.getElementById('fit'),ctl=document.getElementById('ctl'),tags=document.getElementById('tags');
+let cur=0,timer=null;
+if(location.hash==='#video')document.body.classList.add('video');
+ctl.innerHTML=steps.map((s,i)=>`<button type="button" data-i="${i}">${s.n}</button>`).join('')+'<span class="sp"></span><button type="button" id="ab">前后对比</button><button type="button" id="play">自动播放</button>';
+function go(i){
+  cur=i;
+  for(let k=1;k<=5;k++)stage.classList.toggle('s'+k,k<=i);
+  ctl.querySelectorAll('[data-i]').forEach(b=>b.setAttribute('aria-current',+b.dataset.i===i));
+  const s=steps[i];
+  tags.innerHTML=`<span class="h">${i?s.n:'AI 一键生成的原版'}</span>`+s.t.map(x=>`<span>${x}</span>`).join('');
+}
+ctl.addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(b){stop();go(+b.dataset.i)}});
+document.getElementById('ab').onclick=()=>{stop();go(cur===5?0:5)};
+function stop(){clearInterval(timer);timer=null;document.getElementById('play').textContent='自动播放'}
+function play(){if(timer){stop();return}go(0);document.getElementById('play').textContent='暂停';timer=setInterval(()=>{if(cur>=5){stop();return}go(cur+1)},2600)}
+document.getElementById('play').onclick=play;
+document.addEventListener('keydown',e=>{if(e.key==='ArrowRight'&&cur<5){stop();go(cur+1)}if(e.key==='ArrowLeft'&&cur>0){stop();go(cur-1)}});
+function scale(){const w=fit.clientWidth,k=w/1280;stage.style.transform=`scale(${k})`;fit.style.height=720*k+'px'}
+new ResizeObserver(scale).observe(fit);scale();
+go(0);
+window.demo={go,steps};
+}
+</script>

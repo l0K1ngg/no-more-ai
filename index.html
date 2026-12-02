@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>no-more-ai：给 AI 写的中文页面去掉 AI 味</title>
+<meta name="description" content="给 Claude Code 和 Codex 用的中文界面去 AI 味技能。先修中文排版，再改文案、颜色、图标和布局。">
+<meta property="og:title" content="no-more-ai：给 AI 写的中文页面去掉 AI 味">
+<meta property="og:description" content="先修中文排版，再改文案、颜色、图标和布局。三个分步演示，一个不靠 AI 的检测脚本。">
+<meta property="og:image" content="https://l0k1ngg.github.io/no-more-ai/assets/site/ledger-after.webp">
+<link rel="stylesheet" href="assets/fonts/fonts.css">
+<style>
+/* 记号：校对用的红笔。页面本身照着 no-more-ai 的规则写：白纸、蓝黑墨水、一个红色，字重 400/500/600，正文行高 1.75 */
+:root{--paper:#fff;--ink:#1c2340;--ink-2:#4a5068;--ink-3:#5b6178;--line:rgba(28,35,64,.12);--soft:#f4f5f8;--red:#d23c2a;--code:#161b2e}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.75 "Inter","Noto Sans SC","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;text-autospace:normal;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+.wrap{max-width:1180px;margin:0 auto;padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+code,pre,kbd{font-family:"JetBrains Mono","SFMono-Regular",Consolas,"Noto Sans SC","Microsoft YaHei",monospace;font-size:14px}
+
+/* 顶栏 */
+nav{display:flex;align-items:center;gap:28px;height:68px;font-size:15px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:600;font-size:17px;margin-right:auto;text-decoration:none}
+.mark{width:30px;height:30px;border-radius:7px;display:grid;place-items:center;background:var(--ink);color:#fff;font-size:15px;position:relative}
+.mark::after{content:"";position:absolute;left:6px;right:6px;top:50%;height:2px;background:var(--red);transform:rotate(-12deg)}
+nav a:not(.logo){color:var(--ink-2);text-decoration:none}
+nav a:not(.logo):hover{color:var(--ink)}
+.gh{padding:7px 14px;border:1px solid var(--line);border-radius:8px}
+
+/* 首屏 */
+.hero{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:48px;align-items:end;padding:56px 0 36px}
+.hero>*{min-width:0}
+h1{font-size:42px;font-weight:600;line-height:1.3;margin:0 0 18px;letter-spacing:0;text-wrap:balance}
+h1 del{text-decoration:none;position:relative;color:var(--ink-3)}
+h1 del::after{content:"";position:absolute;left:-2px;right:-2px;top:52%;height:3px;background:var(--red);transform:rotate(-2deg)}
+.sub{color:var(--ink-2);margin:0 0 26px;max-width:32em;font-size:17px}
+.btns{display:flex;gap:8px;flex-wrap:wrap}
+.btn{display:inline-block;padding:11px 20px;border-radius:8px;font-size:15px;border:1px solid rgba(28,35,64,.2);text-decoration:none;transition:background-color .15s}
+.btn.p{background:var(--ink);color:#fff;border-color:var(--ink)}
+.btn:hover{background:var(--soft)}.btn.p:hover{background:#2a3358}
+.quick{border:1px solid var(--line);border-radius:12px;padding:18px 18px 14px;background:var(--soft)}
+.quick h2{font-size:14px;font-weight:500;color:var(--ink-3);margin:0 0 10px}
+.cmd{display:flex;align-items:flex-start;gap:8px;background:var(--code);color:#e6e8f0;border-radius:8px;padding:10px 10px 10px 14px;margin-bottom:8px}
+.cmd code{font-size:12.5px;flex:1;min-width:0;overflow-x:auto;white-space:pre;line-height:1.6;padding-top:3px}
+.cmd button{flex:none;font:inherit;font-size:12px;color:#c5c9d8;background:transparent;border:1px solid rgba(255,255,255,.2);border-radius:6px;padding:3px 8px;cursor:pointer}
+.cmd button:hover{color:#fff;border-color:rgba(255,255,255,.45)}
+.quick p{margin:6px 0 0;font-size:14px;color:var(--ink-2)}
+
+/* 前后对比 */
+.compare{padding:8px 0 72px}
+.tabs{display:flex;gap:4px;margin-bottom:14px;flex-wrap:wrap}
+.tabs button{font:inherit;font-size:15px;padding:7px 14px;border-radius:8px;border:1px solid transparent;background:none;color:var(--ink-2);cursor:pointer}
+.tabs button[aria-selected="true"]{border-color:var(--line);background:var(--soft);color:var(--ink);font-weight:500}
+.ba{position:relative;aspect-ratio:16/9;border-radius:12px;overflow:hidden;border:1px solid var(--line);background:var(--soft);user-select:none;touch-action:pan-y;cursor:ew-resize}
+.ba img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}
+.ba .after{clip-path:inset(0 0 0 var(--pos,50%))}
+.handle{position:absolute;top:0;bottom:0;left:var(--pos,50%);width:2px;margin-left:-1px;background:var(--red);pointer-events:none}
+.handle::after{content:"";position:absolute;top:50%;left:50%;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;background:#fff;border:2px solid var(--red);box-shadow:0 2px 8px rgba(0,0,0,.15)}
+.lbl{position:absolute;bottom:12px;padding:2px 10px;border-radius:6px;font-size:13px;pointer-events:none}
+.lbl.l{left:12px;background:rgba(0,0,0,.55);color:#fff}.lbl.r{right:12px;background:var(--red);color:#fff}
+.ba input{position:absolute;inset:auto 0 0 0;width:100%;opacity:0;height:100%;cursor:ew-resize;margin:0}
+.ba:focus-within{outline:2px solid var(--ink);outline-offset:3px}
+.cap{display:grid;grid-template-columns:1fr 1fr;gap:32px;margin-top:18px;font-size:15px}
+.cap>*{min-width:0}
+.cap h3{font-size:14px;font-weight:500;color:var(--ink-3);margin:0 0 4px}
+.cap p{margin:0;color:var(--ink-2)}
+.cap a{color:var(--ink);text-underline-offset:3px}
+
+/* 小节通用 */
+section.band{padding:72px 0;border-top:1px solid var(--line)}
+h2{font-size:30px;font-weight:600;line-height:1.4;margin:0 0 10px;text-wrap:balance}
+.lead{color:var(--ink-2);margin:0 0 36px;max-width:40em}
+
+/* 中文排版对照 */
+.spec{display:grid;grid-template-columns:180px 1fr 1fr;border-top:1px solid var(--ink)}
+.spec>div{padding:18px 16px 18px 0;border-bottom:1px solid var(--line);min-width:0}
+.spec .h{font-size:13px;color:var(--ink-3);padding-top:10px;padding-bottom:10px}
+.spec .k{font-weight:600;font-size:15px}
+.spec .k small{display:block;font-weight:400;color:var(--ink-3);font-size:13px;margin-top:2px;line-height:1.6}
+.spec .bad{position:relative;color:var(--ink-2)}
+.spec .bad::before{content:"";position:absolute;left:-10px;top:22px;bottom:22px;width:2px;background:var(--red)}
+/* no-more-ai-ignore-start：下面是故意写错的反例 */
+.s-w900{font-size:26px;font-weight:900;line-height:1.3;color:#3a3f55}
+.s-w600{font-size:26px;font-weight:600;line-height:1.3;color:var(--ink)}
+.s-sp{letter-spacing:.5em;font-size:15px}
+.s-lh{font-size:22px;line-height:1.05;font-weight:600;max-width:9em}
+.s-lh2{font-size:22px;line-height:1.35;font-weight:600;max-width:9em}
+.s-btn{display:inline-block;padding:7px 16px;border-radius:4px;background:#409EFF;color:#fff;font-size:14px}
+/* no-more-ai-ignore-end */
+.s-btn2{display:inline-block;padding:7px 16px;border-radius:6px;background:#2f6b4f;color:#fff;font-size:14px}
+
+/* 八步 */
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:0 32px;margin:0;padding:0;list-style:none;counter-reset:s}
+.steps li{counter-increment:s;padding:16px 0 26px;border-top:1px solid var(--line);min-width:0}
+.steps li::before{content:counter(s);display:block;font-size:28px;font-weight:500;line-height:1.2;color:var(--red);margin-bottom:12px;font-variant-numeric:tabular-nums}
+.steps b{display:block;font-weight:600;margin-bottom:4px}
+.steps span{font-size:14px;color:var(--ink-2);line-height:1.7}
+.note{margin-top:28px;padding:18px 20px;border-left:3px solid var(--red);background:var(--soft);border-radius:0 8px 8px 0;max-width:46em}
+.note b{font-weight:600}
+
+/* 检测脚本 */
+.lint{display:grid;grid-template-columns:.8fr 1.2fr;gap:48px;align-items:start}
+.lint>*{min-width:0}
+.lint ul{padding-left:1.2em;margin:16px 0 0;color:var(--ink-2)}
+.lint li{margin:4px 0}
+.term{background:var(--code);color:#d7dbe8;border-radius:12px;padding:18px 20px;overflow-x:auto;line-height:1.65;margin:0;font-size:13px}
+.term .c{color:#8a91a8}.term .f{color:#ff8a7a}.term .w{color:#f2c14e}.term .g{color:#8fd19e}
+
+/* 安装 */
+.inst{display:grid;grid-template-columns:1fr 1fr;gap:48px}
+.inst>*{min-width:0}
+.inst h3{font-size:18px;font-weight:600;margin:0 0 10px}
+.inst p{color:var(--ink-2);margin:12px 0 0;font-size:15px}
+.tbl-wrap{overflow-x:auto;margin-top:48px}
+table{border-collapse:collapse;width:100%;font-size:15px;min-width:560px}
+th,td{text-align:left;padding:11px 16px 11px 0;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:500;color:var(--ink-3);font-size:13px;border-bottom-color:var(--ink)}
+td code{background:var(--soft);padding:2px 6px;border-radius:4px;font-size:13px;white-space:nowrap}
+
+footer{border-top:1px solid var(--line);padding:40px 0 56px;font-size:14px;color:var(--ink-3)}
+footer .row{display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap}
+footer p{margin:0 0 6px;max-width:44em}
+
+@media (max-width:900px){
+  .hero{grid-template-columns:1fr;gap:28px;padding-top:32px}
+  h1{font-size:36px}
+  .steps{grid-template-columns:repeat(2,1fr)}
+  .lint,.inst{grid-template-columns:1fr;gap:28px}
+}
+@media (max-width:600px){
+  nav{gap:16px}nav .hide{display:none}
+  h1{font-size:28px}h2{font-size:24px}
+  .cap{grid-template-columns:1fr;gap:12px}
+  .spec{grid-template-columns:1fr 1fr}
+  .spec .k{grid-column:1/-1;padding-bottom:6px;border-bottom:0}
+  .spec .h:first-child{display:none}
+  .s-w900,.s-w600{font-size:21px}
+  section.band{padding:52px 0}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav>
+    <a class="logo" href="./"><span class="mark">AI</span>no-more-ai</a>
+    <a class="hide" href="#demo">演示</a>
+    <a class="hide" href="#type">中文排版</a>
+    <a href="#install">安装</a>
+    <a class="gh" href="https://github.com/l0K1ngg/no-more-ai">GitHub</a>
+  </nav>
+
+  <header class="hero">
+    <div>
+      <h1>AI 写的中文页面，<br><del>一眼看出</del>看不出是 AI 写的</h1>
+      <p class="sub">no-more-ai 是给 Claude Code 和 Codex 用的技能。它先修中文排版，再改文案、颜色、图标和布局，每一处改动都说得出理由。产品的功能和内容不动。</p>
+      <div class="btns"><a class="btn p" href="#install">安装</a><a class="btn" href="demo/ledger.html">看分步演示</a></div>
+    </div>
+    <aside class="quick" aria-label="快速安装">
+      <h2>在 Claude Code 里装上</h2>
+      <div class="cmd"><code id="c1">claude plugin marketplace add l0K1ngg/no-more-ai
+claude plugin install no-more-ai@l0K1ngg</code><button type="button" data-copy="c1">复制</button></div>
+      <div class="cmd"><code id="c2">/no-more-ai 首页</code><button type="button" data-copy="c2">复制</button></div>
+      <p>Codex 的装法在下面的安装一节。</p>
+    </aside>
+  </header>
+
+  <section class="compare" id="demo" aria-label="改前改后对比">
+    <div class="tabs" role="tablist">
+      <button type="button" role="tab" aria-selected="true" data-k="ledger">记账 App 官网</button>
+      <button type="button" role="tab" aria-selected="false" data-k="admin">生鲜店后台</button>
+      <button type="button" role="tab" aria-selected="false" data-k="course">编程课程页</button>
+    </div>
+    <div class="ba" id="ba" style="--pos:50%">
+      <img id="imgB" src="assets/site/ledger-before.webp" alt="改前：AI 生成的页面" width="1600" height="900">
+      <img id="imgA" class="after" src="assets/site/ledger-after.webp" alt="改后" width="1600" height="900">
+      <div class="handle"></div>
+      <span class="lbl l">改前</span><span class="lbl r">改后</span>
+      <input id="range" type="range" min="0" max="100" value="50" aria-label="拖动查看改前和改后">
+    </div>
+    <div class="cap">
+      <div><h3>原来的问题</h3><p id="capB"></p></div>
+      <div><h3>改完</h3><p id="capA"></p></div>
+    </div>
+  </section>
+</div>
+
+<section class="band" id="type">
+  <div class="wrap">
+    <h2>英文工具不管的那一半：中文排版</h2>
+    <p class="lead">英文页面的 AI 味主要在颜色和组件上。中文页面多一层排版问题，而且往往最先暴露。no-more-ai 把排版放在第一步，因为字体和行高定了，后面的尺寸才有依据。</p>
+    <!-- no-more-ai-ignore-start -->
+    <div class="spec">
+      <div class="h"></div><div class="h">AI 常写成</div><div class="h">改成</div>
+      <div class="k">标题字重<small>中文标题 600 就够重</small></div>
+      <div class="bad"><span class="s-w900">拍一下小票就能记账</span></div>
+      <div><span class="s-w600">拍一下小票就能记账</span></div>
+      <div class="k">小标签字距<small>模仿英文全大写标签</small></div>
+      <div class="bad"><span class="s-sp">课程亮点</span></div>
+      <div><span style="font-size:15px">课程亮点</span></div>
+      <div class="k">标题行高<small>汉字需要比英文更松</small></div>
+      <div class="bad"><div class="s-lh">两行字快要贴在一起了</div></div>
+      <div><div class="s-lh2">两行字之间留出呼吸</div></div>
+      <div class="k">中英混排<small>英文和数字两边留空格</small></div>
+      <div class="bad">用AI识别小票,支持PDF和截图...</div>
+      <div>用 AI 识别小票，支持 PDF 和截图。</div>
+      <div class="k">组件库默认色<small>一看就没人设计过</small></div>
+      <div class="bad"><span class="s-btn">新增订单</span> <code>#409EFF</code></div>
+      <div><span class="s-btn2">新增订单</span> <code>--el-color-primary</code></div>
+      <div class="k">文案<small>换个产品名也成立</small></div>
+      <div class="bad">AI 赋能智能记账，开启财富自由新时代！</div>
+      <div>拍一下小票，金额和类别就能自动填好</div>
+    </div>
+    <!-- no-more-ai-ignore-end -->
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <h2>动手之前先定调，然后分八步改</h2>
+    <p class="lead">它会先列出查到的问题，回答四个问题：给谁用、什么性格、在什么场景里、哪里是重点。「性格」不许写简约、高级、现代、大气，因为这几个词哪个模板都能用。你确认了方向，它才开始改。</p>
+    <ol class="steps">
+      <li><b>排版地基</b><span>写好 lang，定字体栈，字重最多三档，正文行高 1.6 到 1.8，全角标点。</span></li>
+      <li><b>文案</b><span>标题说清给谁用、能做什么，删掉空话词，数字写明和谁比。</span></li>
+      <li><b>颜色</b><span>一组中性色加一个强调色，删掉渐变、发光和光斑。</span></li>
+      <li><b>间距</b><span>全部用 4 的倍数，相关的靠近，不相关的拉开。</span></li>
+      <li><b>图标</b><span>emoji 换成同一套线条图标，一个页面只用一种描边粗细。</span></li>
+      <li><b>布局</b><span>首屏不全部居中堆叠，后台铺满内容区。</span></li>
+      <li><b>细节</b><span>圆角按尺寸给，组件库的默认主色、表格样式要改。</span></li>
+      <li><b>配图和动效</b><span>删掉装饰性的发光球体，首屏放产品本身的画面。</span></li>
+    </ol>
+    <p class="note"><b>最后做一次换名测试。</b>把产品名换成别家的，页面要是还说得通，就说明还不够具体，回去接着改。</p>
+  </div>
+</section>
+
+<section class="band" id="lint">
+  <div class="wrap lint">
+    <div>
+      <h2>不靠 AI 的检测脚本</h2>
+      <p class="lead" style="margin-bottom:0">Node 18 以上就能跑，不装任何包，不需要 API key。它数出能被机器数出来的 AI 味，给一个 0 到 100 的分数，每条附带改法。</p>
+      <!-- no-more-ai-ignore-start -->
+      <ul>
+        <li>文案：空话词、套路句式、问候式标题、无法核实的数字</li>
+        <li>排版：没写 lang、特粗字重、中文加宽字距、Google Fonts</li>
+        <li>颜色：渐变字、彩色发光，六个国内组件库的默认主色</li>
+        <li>组件和第二代套路：全新上线徽章、中点串元信息、假编号</li>
+      </ul>
+      <!-- no-more-ai-ignore-end -->
+    </div>
+    <!-- no-more-ai-ignore-start -->
+<pre class="term"><span class="c">$ node skills/no-more-ai/scripts/lint.mjs examples/</span>
+
+examples/slop-ledger.html
+AI 味分数 4 / 100，程度：很重
+
+  文案
+  <span class="f">[严重]</span> 空话词：第 25 行「赋能」，第 26 行「一站式」 等 7 处
+         改法：换成产品具体做的事
+  <span class="f">[严重]</span> 套路句式：第 25 行「开启财富自由新时代」
+  <span class="w">[注意]</span> 半角标点：第 25 行「账,」 等 8 处
+  颜色
+  <span class="w">[注意]</span> 组件库默认主色：第 36 行「#409EFF（Element Plus）」
+
+examples/after-ledger.html
+AI 味分数 <span class="g">100 / 100</span>，程度：没有</pre>
+    <!-- no-more-ai-ignore-end -->
+  </div>
+</section>
+
+<section class="band" id="install">
+  <div class="wrap">
+    <h2>安装</h2>
+    <p class="lead">Claude Code 按插件装，所有项目都能用。Codex 可以直接从仓库装。</p>
+    <div class="inst">
+      <div>
+        <h3>Claude Code</h3>
+        <div class="cmd"><code id="c3">claude plugin marketplace add l0K1ngg/no-more-ai
+claude plugin install no-more-ai@l0K1ngg</code><button type="button" data-copy="c3">复制</button></div>
+        <p>只想在一个项目里用，就在项目根目录运行，第二条命令后面加 <code>--scope local</code>。装好后新开一个会话，或者运行 <code>/reload-plugins</code>。</p>
+      </div>
+      <div>
+        <h3>Codex</h3>
+        <div class="cmd"><code id="c4">$skill-installer install https://github.com/l0K1ngg/no-more-ai/tree/main/skills/no-more-ai</code><button type="button" data-copy="c4">复制</button></div>
+        <p>也可以把仓库里的 <code>skills/no-more-ai</code> 复制到 <code>~/.agents/skills/</code>。</p>
+      </div>
+    </div>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>你说</th><th>它做什么</th></tr></thead>
+        <tbody>
+          <tr><td><code>/no-more-ai 首页</code></td><td>完整流程：查问题，定调，等你确认，分八步改，截图检查</td></tr>
+          <tr><td><code>/no-more-ai 检查首页</code></td><td>只出报告和分数，不改文件</td></tr>
+          <tr><td><code>/no-more-ai 改文案</code></td><td>只改文字：删空话词和套路句式，标题写清给谁、做什么</td></tr>
+          <tr><td><code>/no-more-ai 改中文排版</code></td><td>只改字体、字重、行高、中英混排、标点</td></tr>
+          <tr><td><code>/no-more-ai 后台太 Element 了</code></td><td>用主题变量改组件库的默认主色、圆角和表格</td></tr>
+          <tr><td><code>/no-more-ai 给我三个方向</code></td><td>做三版放在一个对比页里，版式、字体、配色、主画面最多一项相同</td></tr>
+          <tr><td><code>/no-more-ai 做个对比视频</code></td><td>改完生成一段改前改后擦除过渡的 mp4</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap row">
+    <div>
+      <p>no-more-ai 由 l0K1ngg 编写，采用 CC BY 4.0 许可。思路受 unslop、frontend-design、impeccable、taste-skill、oil-ui 启发，规则按中文界面重新写，没有翻译原文。</p>
+      <p>这个页面本身也按 no-more-ai 的规则写，中文字体按页面用到的字自托管，不依赖 Google Fonts。</p>
+    </div>
+    <p><a href="https://github.com/l0K1ngg/no-more-ai">github.com/l0K1ngg/no-more-ai</a></p>
+  </div>
+</footer>
+
+<script>
+/* no-more-ai-ignore-start：演示的说明里会引用原版文案 */
+const caps={
+  ledger:['紫色光斑，900 字重的渐变标题「开启财富自由新时代」，四个按钮并排，四张 emoji 卡片。','标题改成「拍一下小票，金额和类别就能自动填好」，右边放一张真实的便利店小票和本月账单，盖一个红色「已记」印章。'],
+  admin:['问候式标题「Hi，欢迎回来」，发光统计卡，彩虹柱状图，内容缩在中间一条窄栏里。','标题改成日期和待办「还有 3 单没备货」，柱子全灰只把今天标绿，旁边列出待备货的订单。'],
+  course:['「逆袭之旅」，限时 1 折倒计时，无法核实的「98% 就业率」，每张卡片一个 emoji。','标题改成「12 节课，写出你的第一个 Python 小工具」，右边放一节真实课的代码，荧光笔划重点。']
+};
+/* no-more-ai-ignore-end */
+const links={ledger:'demo/ledger.html',admin:'demo/admin.html',course:'demo/course.html'};
+const ba=document.getElementById('ba'),range=document.getElementById('range');
+function setPos(v){ba.style.setProperty('--pos',v+'%');range.value=v}
+range.addEventListener('input',()=>setPos(range.value));
+function show(k){
+  document.getElementById('imgB').src='assets/site/'+k+'-before.webp';
+  document.getElementById('imgA').src='assets/site/'+k+'-after.webp';
+  document.getElementById('capB').textContent=caps[k][0];
+  const a=document.getElementById('capA');a.textContent=caps[k][1]+' ';
+  const l=document.createElement('a');l.href=links[k];l.textContent='逐步看这个演示';a.appendChild(l);
+  document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.k===k));
+  setPos(50);
+}
+document.querySelectorAll('.tabs button').forEach(b=>b.addEventListener('click',()=>show(b.dataset.k)));
+['admin','course'].forEach(k=>{['before','after'].forEach(s=>{const i=new Image();i.src='assets/site/'+k+'-'+s+'.webp'})});
+show('ledger');
+document.querySelectorAll('[data-copy]').forEach(b=>b.addEventListener('click',async()=>{
+  const t=document.getElementById(b.dataset.copy).textContent;
+  try{await navigator.clipboard.writeText(t);b.textContent='已复制'}catch(e){b.textContent='请手动复制'}
+  setTimeout(()=>b.textContent='复制',1600);
+}));
+</script>
+</body>
+</html>

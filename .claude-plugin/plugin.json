@@ -1,0 +1,7 @@
+{
+  "name": "no-more-ai",
+  "description": "把 AI 味的中文界面改成有设计感、像这个产品自己的界面：先修中文排版，再清理 AI 腔文案和紫蓝渐变、发光、emoji 套路",
+  "author": { "name": "l0K1ngg", "url": "https://github.com/l0K1ngg" },
+  "homepage": "https://github.com/l0K1ngg/no-more-ai",
+  "license": "CC-BY-4.0"
+}

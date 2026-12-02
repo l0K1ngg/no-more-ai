@@ -1,0 +1,389 @@
+<title>中文界面去 AI 味</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="../assets/fonts/fonts.css">
+<style>
+p{text-wrap:pretty}
+/* VOICE work: a before/after demo for developers
+   IDEA one AI-made Chinese landing page cleaning itself up, step by step, like a redline review
+   PICTURE the page itself in a browser frame, morphing between steps, with red change tags
+   COLOUR chrome: white / near-black ink, one red for redlines; the demo page owns its own palette
+   TYPE Noto Sans SC + Inter
+   LAYOUT laptop: stage full width under a short title, stepper under it; phone: same order, stage scaled */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#111113);--ink:light-dark(#18181b,#ececee);--mute:light-dark(#62626b,#a1a1a8);--line:light-dark(#e4e4e7,#2a2a2e);--chip:light-dark(#f4f4f5,#1c1c1f);--red:#d63b2a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Inter","Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif;overflow-x:clip;text-autospace:normal}
+.band{max-width:1320px;margin:0 auto;padding-block:clamp(20px,3vw,40px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+h1.t{font-size:clamp(28px,4vw,40px);line-height:1.3;font-weight:600;margin:0 0 6px}
+.lead{color:var(--mute);margin:0 0 20px;max-width:46em}
+.frame{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--chip)}
+.bar{display:flex;align-items:center;gap:6px;padding:8px 12px;border-bottom:1px solid var(--line);font-size:13px;color:var(--mute)}
+.bar i{width:10px;height:10px;border-radius:50%;background:var(--line)}
+.bar span{margin-left:8px}
+.fit{position:relative;overflow:hidden}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:16px}
+.ctl button{font:inherit;font-size:14px;padding:8px 14px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;min-height:40px}
+.ctl button:hover{background:var(--chip)}
+.ctl button[aria-current=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.ctl .sp{flex:1}
+.note{font-size:13px;color:var(--mute);margin-top:14px}
+/* ---------- the demo page: step 0 is the AI version ---------- */
+.stage{width:1280px;height:720px;position:absolute;left:0;top:0;transform-origin:0 0;overflow:hidden;font-family:"Arial Black",Arial,sans-serif;color:#fff;background:#140a2e;transition:background-color .7s,color .7s}
+.stage *{transition:opacity .5s,filter .5s,background-color .7s,color .7s,border-color .7s,box-shadow .7s,border-radius .6s,letter-spacing .6s,line-height .6s,font-size .6s,padding .6s,gap .6s,max-height .6s,max-width .6s,grid-template-columns .8s,transform .6s}
+.glow{position:absolute;inset:0;pointer-events:none}
+.glow b{position:absolute;border-radius:50%;filter:blur(70px)}
+.glow b:nth-child(1){width:520px;height:520px;left:-120px;top:-160px;background:#7c3aed}
+.glow b:nth-child(2){width:460px;height:460px;right:-80px;top:120px;background:#db2777;opacity:.7}
+.glow b:nth-child(3){width:380px;height:380px;left:420px;bottom:-220px;background:#2563eb;opacity:.7}
+.site{position:relative;height:100%;padding:0 72px;display:flex;flex-direction:column}
+.nav{display:flex;align-items:center;height:68px;gap:28px;font-size:15px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:900;font-size:20px;margin-right:auto}
+.mark{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:linear-gradient(135deg,#8b5cf6,#ec4899);box-shadow:0 0 18px rgba(236,72,153,.7);font-size:18px}
+.nav a{color:inherit;text-decoration:none;opacity:.85}
+.nbtn{padding:8px 18px;border-radius:19px;background:linear-gradient(90deg,#8b5cf6,#ec4899);box-shadow:0 0 16px rgba(139,92,246,.7);font-size:14px}
+.hero{display:grid;grid-template-columns:1fr 0fr;align-items:center;gap:0;flex:1;padding-top:8px}
+.copy{text-align:center;display:flex;flex-direction:column;align-items:center;gap:18px}
+.badge{display:inline-block;padding:6px 16px;border-radius:15px;border:1px solid #a78bfa;background:rgba(139,92,246,.25);box-shadow:0 0 14px rgba(167,139,250,.6);font-size:13px;max-height:40px;overflow:hidden}
+.h1{text-wrap:balance;font-size:60px;font-weight:900;letter-spacing:-.04em;line-height:1.05;margin:0;max-width:980px}
+.h1 .a{background:linear-gradient(90deg,#c4b5fd,#f472b6,#60a5fa);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{font-size:17px;line-height:1.45;max-width:760px;opacity:.85;margin:0}
+.ctas{display:flex;gap:12px}
+.btn{display:flex;align-items:center;gap:8px;padding:12px 22px;border-radius:24px;font-size:15px;max-width:220px;overflow:hidden;white-space:nowrap;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.08)}
+.btn.p{background:linear-gradient(90deg,#8b5cf6,#ec4899);border-color:transparent;box-shadow:0 0 22px rgba(236,72,153,.6)}
+.proof{font-size:14px;opacity:.8;max-height:30px;overflow:hidden}
+.lab{font-size:13px;letter-spacing:.6em;opacity:.7;text-align:center;margin:6px 0 10px}
+.feats{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;padding-bottom:62px}
+.card{padding:18px;border-radius:22px;border:1px solid rgba(167,139,250,.7);background:rgba(76,29,149,.35);box-shadow:0 0 24px rgba(139,92,246,.45);max-height:160px;overflow:hidden}
+.card h3{margin:0 0 6px;font-size:18px;font-weight:900;display:flex;align-items:center;gap:8px}
+.card p{margin:0;font-size:14px;line-height:1.45;opacity:.8}
+.art{opacity:0;transform:translateX(40px);position:relative;height:420px}
+/* swaps, icons, exits */
+.sw{display:inline-grid;position:relative}.sw>*{grid-area:1/1}
+.sw .b{opacity:0;filter:blur(8px)}
+.ic{display:inline-grid;width:22px;height:22px;place-items:center}.ic>*{grid-area:1/1}
+.ic svg{width:18px;height:18px;opacity:0;stroke:currentColor;fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+/* tags */
+.tags{position:absolute;left:72px;right:72px;bottom:14px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;z-index:5;font-family:"Noto Sans SC",sans-serif}
+.tags span{background:var(--red);color:#fff;font-size:14px;line-height:1.4;padding:4px 10px;border-radius:6px;box-shadow:0 2px 8px rgba(0,0,0,.25);animation:tin .4s both}
+.tags span:nth-child(2){animation-delay:.12s}.tags span:nth-child(3){animation-delay:.24s}.tags span:nth-child(4){animation-delay:.36s}.tags span:nth-child(5){animation-delay:.48s}
+.tags .h{background:#18181b}
+@keyframes tin{from{opacity:0;transform:translateY(-6px)}}
+/* step 1: type */
+.s1{font-family:"Inter","Noto Sans SC",sans-serif;text-autospace:normal}
+.s1 .h1{font-weight:600;letter-spacing:0;line-height:1.3;font-size:50px}
+.s1 .logo,.s1 .card h3{font-weight:600}
+.s1 .sub{line-height:1.75}
+.s1 .lab{letter-spacing:0}
+.s1 .card p{line-height:1.7}
+/* step 2: copy */
+.s2 .sw .a{opacity:0;filter:blur(8px);position:absolute;left:0;top:0;white-space:nowrap}.s2 .h1 .sw .a,.s2 .sub .sw .a,.s2 .card p .sw .a{white-space:normal;width:100%}.s2 .sw .b{opacity:1;filter:none}
+.s2 .proof,.s2 .x2{opacity:0;max-height:0}
+.s2 .card.x2{padding:0;border-width:0;margin:0}
+.s2 .feats{grid-template-columns:repeat(3,1fr) 0fr}
+/* step 3: colour */
+.s3{background:#f6f3ee;color:#201c17}
+.s3 .glow{opacity:0}
+.s3 .h1 .a,.s3 .h1 .b{background:none;color:#201c17}
+.s3 .mark{background:#201c17;box-shadow:none;color:#f6f3ee}
+.s3 .nbtn,.s3 .btn.p{background:#201c17;color:#f6f3ee;box-shadow:none}
+.s3 .btn{border-color:rgba(32,28,23,.18);background:transparent}
+.s3 .badge{border-color:rgba(32,28,23,.2);background:transparent;box-shadow:none}
+.s3 .card{background:#fdfbf8;border-color:rgba(32,28,23,.1);box-shadow:none}
+.s3 .sub,.s3 .card p{opacity:1;color:#5d5448}
+.s3 .lab{color:#7a7165;opacity:1}
+/* step 4: icons and components */
+.s4 .ic .e{opacity:0}.s4 .ic svg{opacity:1}
+.s4 .card h3 .ic{color:#c8442c}
+.s4 .badge,.s4 .x4{opacity:0;max-height:0;max-width:0;padding:0;border-width:0;margin:0}
+.s4 .ctas{gap:4px}
+.s4 .btn{border-radius:8px}
+.s4 .btn.q{border-color:transparent}
+.s4 .nbtn{border-radius:8px}
+.s4 .card{border-radius:12px}
+.s4 .mark{border-radius:8px}
+/* step 5: layout and moment */
+.s5 .hero{grid-template-columns:1.08fr .92fr;gap:40px}
+.s5 .copy{text-align:left;align-items:flex-start}.s5 .h1 .sw{display:block}
+.s5 .h1{font-family:"Noto Serif SC",serif;font-size:50px}
+.s5 .art{opacity:1;transform:none}
+.s5 .lab{text-align:left;color:#7a7165}
+/* the moment: receipt + month card */
+.rc{position:absolute;left:0;top:0;width:290px;z-index:2;background:#fff;color:#201c17;padding:22px 22px 26px;border-radius:4px;box-shadow:0 10px 30px rgba(32,28,23,.12);transform:rotate(-2deg);font-family:"Inter","Noto Sans SC",sans-serif;font-size:14px}
+.rc h4{margin:0;font-size:16px;font-weight:600;text-align:center}
+.rc .d{text-align:center;color:#7a7165;font-size:12px;margin:2px 0 12px}
+.rc .r{display:flex;justify-content:space-between;padding:4px 0;font-variant-numeric:tabular-nums}
+.rc hr{border:0;border-top:1px dashed #cfc6b8;margin:8px 0}
+.rc .tot{font-weight:600;font-size:16px}
+.stamp{position:absolute;left:-28px;bottom:-72px;width:92px;height:92px;border-radius:50%;border:3px solid #c8442c;color:#c8442c;display:grid;place-items:center;text-align:center;font-weight:600;font-size:15px;line-height:1.2;transform:rotate(-14deg);background:rgba(255,255,255,.6)}
+.stamp small{display:block;font-size:12px;font-weight:500}
+.mo{position:absolute;right:0;bottom:0;width:270px;background:#fdfbf8;border:1px solid rgba(32,28,23,.1);border-radius:12px;padding:18px;color:#201c17;font-family:"Inter","Noto Sans SC",sans-serif}
+.mo .k{font-size:13px;color:#7a7165}
+.mo .v{font-size:30px;font-weight:500;font-variant-numeric:tabular-nums;line-height:1.3}
+.mo .c{font-size:13px;color:#16a34a}
+.segs{display:flex;height:8px;border-radius:4px;overflow:hidden;margin:12px 0 8px;gap:2px}
+.segs i{display:block}
+.leg{display:flex;gap:10px;font-size:12px;color:#7a7165;flex-wrap:wrap}
+.leg b{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:4px}
+@media (prefers-reduced-motion:reduce){.stage *,.stage{transition:none!important}.tags span{animation:none}}
+.video .chrome{display:none}
+/* tone picker */
+.tone{margin-top:20px;border:1px solid var(--line);border-radius:12px;padding:16px;display:grid;grid-template-columns:auto 1fr;gap:12px 20px;align-items:start}
+.tone .lb{font-size:14px;font-weight:600;padding-top:8px}
+.tone .opts{display:flex;flex-wrap:wrap;gap:8px}
+.tone .opts button{font:inherit;font-size:14px;padding:8px 14px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;min-height:40px}
+.tone .opts button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.tone dl{grid-column:2;margin:0;display:grid;grid-template-columns:auto 1fr;gap:4px 16px;font-size:14px}
+.tone dt{color:var(--mute)}.tone dd{margin:0}
+@media (max-width:600px){.tone{grid-template-columns:1fr}.tone dl{grid-column:1}.tone .lb{padding-top:0}}
+/* tone B: night reconcile */
+.tb.s3{background:#172036;color:#eceff5}
+.tb.s3 .h1 .b{color:#eceff5}
+.tb.s3 .mark{background:#f2c14e;color:#172036}
+.tb.s3 .nbtn,.tb.s3 .btn.p{background:#f2c14e;color:#172036}
+.tb.s3 .btn,.tb.s3 .badge{border-color:rgba(236,239,245,.18)}
+.tb.s3 .card{background:#1f2a44;border-color:rgba(236,239,245,.08)}
+.tb.s3 .sub,.tb.s3 .card p{color:#9aa6bf}
+.tb.s3 .lab,.tb.s5 .lab{color:#8793ad}
+.tb.s4 .card h3 .ic{color:#f2c14e}
+.tb.s5 .h1{font-family:"Noto Sans SC",sans-serif;font-size:48px}
+.tb .rc{width:250px;background:#1f2a44;color:#eceff5;border:1px solid rgba(236,239,245,.1);box-shadow:none;transform:none;border-radius:12px}
+.tb .rc .d{color:#8793ad}.tb .rc hr{border-top-color:rgba(236,239,245,.15)}
+.tb .stamp{position:static;display:inline-block;margin-top:12px;width:auto;height:auto;padding:4px 12px;border-radius:8px;border:1px solid #f2c14e;background:#172036;transform:none;font-size:13px;font-weight:500;color:#f2c14e}
+.tb .mo{width:240px;background:#1f2a44;border-color:rgba(236,239,245,.08);color:#eceff5}
+.tb .mo .k,.tb .leg{color:#8793ad}.tb .mo .c{color:#4cc38a}
+/* tone C: campus, playful */
+.tc.s3{background:#fff7ec;color:#2a1d12}
+.tc.s3 .h1 .b{color:#2a1d12}
+.tc.s3 .mark{background:#ff8a3d;color:#2a1d12}
+.tc.s3 .nbtn,.tc.s3 .btn.p{background:#ff8a3d;color:#2a1d12}
+.tc.s3 .btn,.tc.s3 .badge{border-color:rgba(42,29,18,.18)}
+.tc.s3 .card{background:#fff;border-color:rgba(42,29,18,.1)}
+.tc.s3 .sub,.tc.s3 .card p{color:#6b5a4a}
+.tc.s3 .lab,.tc.s5 .lab{color:#8a7766}
+.tc.s4 .card h3 .ic{color:#c4460f}
+.tc.s4 .card{border-radius:16px}
+.tc.s4 .btn,.tc.s4 .nbtn{border-radius:12px}
+.tc.s5 .h1{font-family:"ZCOOL KuaiLe","Noto Sans SC",sans-serif;font-weight:400;font-size:56px;line-height:1.25}
+.tc .rc{transform:rotate(-4deg);border-radius:8px}
+.tc .stamp{left:-36px;bottom:-84px;width:96px;height:96px;border:0;background:#ff8a3d;color:#2a1d12;transform:rotate(-8deg);font-family:"ZCOOL KuaiLe","Noto Sans SC",sans-serif;font-weight:400;font-size:20px;box-shadow:0 4px 10px rgba(42,29,18,.12)}
+.tc .stamp small{font-family:"Noto Sans SC",sans-serif;font-size:12px}
+.tc .mo{background:#fff;border-color:rgba(42,29,18,.1);color:#2a1d12;border-radius:16px}
+.tc .mo .k,.tc .leg{color:#8a7766}
+/* per-tone art */
+.tbl,.phone{display:none}
+.tb .rc,.tb .mo,.tc .rc,.tc .mo{display:none}
+.tb .tbl{display:block}.tc .phone{display:block}
+.tbl{position:absolute;inset:0 0 auto 0;background:#1f2a44;border:1px solid rgba(236,239,245,.08);border-radius:12px;color:#eceff5;font-family:"Inter","Noto Sans SC",sans-serif;font-size:14px;overflow:hidden}
+.tbl .th,.tbl .tr{display:grid;grid-template-columns:56px 1fr 84px 84px 88px;align-items:center;gap:12px;padding:0 20px;height:44px;font-variant-numeric:tabular-nums}
+.tbl .th{height:40px;color:#8793ad;font-size:12px;border-bottom:1px solid rgba(236,239,245,.08)}
+.tbl .tr{border-bottom:1px solid rgba(236,239,245,.05)}
+.tbl .tr span:nth-child(1){color:#8793ad}
+.tbl .tr span:nth-child(3),.tbl .tr span:nth-child(4),.tbl .th span:nth-child(3),.tbl .th span:nth-child(4){text-align:right}
+.tbl .ok{justify-self:end;width:8px;height:8px;border-radius:50%;background:#3a4152}
+.tbl .bad{background:rgba(242,193,78,.08)}
+.tbl .bad span:nth-child(4){color:#f2c14e}
+.tbl .bad b{justify-self:end;font-weight:500;font-size:13px;color:#172036;background:#f2c14e;padding:2px 8px;border-radius:6px}
+.tbl .tf{display:flex;justify-content:space-between;align-items:center;padding:14px 20px;color:#9aa6bf;font-size:13px}
+.tbl .chip{color:#f2c14e;border:1px solid rgba(242,193,78,.5);padding:2px 10px;border-radius:6px}
+.phone{position:absolute;left:50%;top:0;margin-left:-132px;width:264px;height:380px;border-radius:36px;background:#2a1d12;padding:10px;box-shadow:0 16px 40px rgba(42,29,18,.18);font-family:"Inter","Noto Sans SC",sans-serif}
+.scr{height:100%;border-radius:28px;background:#fff;padding:16px 20px;color:#2a1d12;display:flex;flex-direction:column}
+.sb{display:flex;justify-content:space-between;font-size:12px;color:#8a7766;margin-bottom:12px}
+.pk{font-size:14px;color:#8a7766}
+.pv{font-size:38px;font-weight:500;line-height:1.3;font-variant-numeric:tabular-nums}
+.pc{font-size:13px;color:#16a34a;margin-bottom:18px}
+.pl{margin-bottom:12px;font-size:13px}.pl div{display:flex;justify-content:space-between;margin-bottom:4px}
+.pl i{display:block;height:8px;border-radius:4px;background:#ff8a3d}
+.pl:nth-child(n+6) i{background:#ffc59a}
+.pb{margin-top:auto;text-align:center;background:#ff8a3d;color:#2a1d12;border-radius:12px;padding:10px;font-size:14px;font-weight:500}
+.stk{position:absolute;right:-64px;top:56px;width:100px;height:100px;border-radius:50%;background:#ffd84d;color:#2a1d12;display:grid;place-content:center;text-align:center;font-family:"ZCOOL KuaiLe","Noto Sans SC",sans-serif;font-size:22px;line-height:1.2;transform:rotate(12deg);box-shadow:0 4px 10px rgba(42,29,18,.12)}
+.stk small{font-family:"Noto Sans SC",sans-serif;font-size:12px}
+/* per-tone layout at step 5 */
+.tb.s5 .hero{grid-template-columns:.78fr 1.22fr;gap:48px}
+.tb.s5 .h1{font-size:40px}
+.tb.s5 .art{height:300px}
+.tc.s5 .art{height:380px}
+.tb.s5 .card{background:transparent;border-width:0 0 0 1px;border-color:rgba(236,239,245,.12);border-radius:0;padding:4px 0 4px 20px}
+.tb.s5 .feats{gap:32px}
+.tc.s5 .hero{grid-template-columns:.9fr 1.1fr;gap:24px}
+.tc.s5 .art{order:-1}
+.tc.s5 .card{transform:rotate(-1.5deg);background:#fff0e0;border-color:transparent}
+.tc.s5 .card:nth-child(2){transform:rotate(1deg);background:#fff}
+.tc.s5 .card:nth-child(3){transform:rotate(-.5deg);background:#ffe6cc}
+/* round 2: drop the clean-but-default tells */
+.s4 .lab{opacity:0;max-height:0;margin:0;overflow:hidden}
+.ta.s3{background:#ffffff;color:#1c2340}
+.ta.s3 .h1 .b{color:#1c2340}
+.ta.s3 .mark,.ta.s3 .nbtn,.ta.s3 .btn.p{background:#1c2340;color:#fff}
+.ta.s3 .btn{border-color:rgba(28,35,64,.2)}
+.ta.s3 .card{background:#fff;border-color:rgba(28,35,64,.1)}
+.ta.s3 .sub,.ta.s3 .card p{color:#4a5068}
+.ta.s5 .h1{font-family:"Noto Sans SC",sans-serif;font-weight:600;font-size:50px}
+.ta.s5 .card{border-width:2px 0 0;border-color:#1c2340;border-radius:0;padding:14px 0 0;background:transparent}
+.ta.s5 .feats{gap:40px}
+.ta.s5 .card h3 .ic,.tb.s5 .card h3 .ic{width:0;opacity:0;margin-right:-8px}
+.ta .art::before{content:"";position:absolute;left:36px;right:28px;top:-8px;bottom:-24px;border-radius:2px;background:linear-gradient(90deg,transparent 47px,#e0544a 47px,#e0544a 48px,transparent 48px,transparent calc(100% - 4px),#e0544a calc(100% - 4px)),repeating-linear-gradient(180deg,#fff 0 31px,#c7d2ea 31px 32px);border:1px solid rgba(28,35,64,.1);opacity:0;transition:opacity .6s}
+.ta.s5 .art::before{opacity:1}
+.ta .rc{left:0;top:-4px}
+.ta .mo{bottom:-28px}
+.ta .mo{background:#fff;border-color:rgba(28,35,64,.12);color:#1c2340}
+.ta .mo .k,.ta .leg{color:#5b6178}
+.ta .stamp{border-color:#d23c2a;color:#d23c2a}
+</style>
+
+<div class="band">
+  <div class="chrome">
+    <h1 class="t">同一个页面，五步去掉 AI 味</h1>
+    <p class="lead">下面是 AI 一键生成的记账 App 官网，典型的「紫色渐变 + emoji + 赋能」。点下面的步骤，看它一步步变成像样的中文界面，红色标签是每一步改了什么。再在「定调」里换一种性格，同一个原版会改出完全不同的样子。</p>
+  </div>
+  <div class="frame">
+    <div class="bar chrome"><i></i><i></i><i></i><span>xiaozhangben.example</span></div>
+    <div class="fit" id="fit">
+      <div class="stage" id="stage">
+        <div class="glow"><b></b><b></b><b></b></div>
+        <div class="tags" id="tags"></div>
+        <div class="site">
+          <div class="nav">
+            <div class="logo"><span class="mark"><span class="sw"><span class="a">✨</span><span class="b">账</span></span></span>小账本<span class="x4">&nbsp;AI</span></div>
+            <a>功能</a><a>价格</a><a>帮助</a><span class="nbtn"><span class="sw"><span class="a">立即开启 🚀</span><span class="b">下载</span></span></span>
+          </div>
+          <div class="hero">
+            <div class="copy">
+              <span class="badge">✨ 全新 AI 2.0 震撼上线 🚀</span>
+              <h2 class="h1"><span class="sw"><span class="a">AI赋能智能记账,开启财富自由新时代!</span><span class="b">拍一下小票，<br>这笔钱就记好了</span></span></h2>
+              <p class="sub"><span class="sw"><span class="a">一站式全方位智能财务管理平台,基于先进的人工智能技术,为您提供无缝、极致的记账体验,释放您的财富潜力!!</span><span class="b">小账本识别小票上的商家、金额和日期，自动归到餐饮、交通、日用等类别。每月 1 日推送一张看得懂的上月账单。</span></span></p>
+              <div class="ctas">
+                <span class="btn p"><span class="sw"><span class="a">立即体验 🚀</span><span class="b">免费下载</span></span></span>
+                <span class="btn q"><span class="sw"><span class="a">免费试用</span><span class="b">看看怎么用</span></span></span>
+                <span class="btn x4">了解更多</span>
+                <span class="btn x4">联系我们</span>
+              </div>
+              <div class="proof">⭐⭐⭐⭐⭐ 已服务 10000+ 用户，好评率 99.9%</div>
+            </div>
+            <div class="art">
+              <div class="rc">
+                <h4>全家便利店</h4>
+                <div class="d">2026-12-02 12:18 · 南京西路店</div>
+                <div class="r"><span>金枪鱼饭团</span><span>¥9.50</span></div>
+                <div class="r"><span>无糖乌龙茶</span><span>¥6.00</span></div>
+                <div class="r"><span>关东煮 3 串</span><span>¥8.00</span></div>
+                <hr>
+                <div class="r tot"><span>合计</span><span>¥23.50</span></div>
+                <div class="stamp"><div>已记<small>餐饮</small></div></div>
+              </div>
+              <div class="tbl">
+                <div class="th"><span>时间</span><span>商户</span><span>小账本</span><span>银行流水</span><span></span></div>
+                <div class="tr"><span>08:12</span><span>地铁 2 号线</span><span>¥4.00</span><span>¥4.00</span><i class="ok"></i></div>
+                <div class="tr"><span>12:18</span><span>全家便利店</span><span>¥23.50</span><span>¥23.50</span><i class="ok"></i></div>
+                <div class="tr"><span>15:40</span><span>瑞幸咖啡</span><span>¥9.90</span><span>¥9.90</span><i class="ok"></i></div>
+                <div class="tr bad"><span>19:40</span><span>外卖</span><span>¥36.80</span><span>¥38.80</span><b>差 ¥2.00</b></div>
+                <div class="tr"><span>21:05</span><span>便利蜂</span><span>¥12.00</span><span>¥12.00</span><i class="ok"></i></div>
+                <div class="tf"><span>今天 5 笔，4 笔对上</span><span class="chip">只需看 1 笔</span></div>
+              </div>
+              <div class="phone">
+                <div class="scr">
+                  <div class="sb"><span>15:06</span><span>小账本</span></div>
+                  <div class="pk">12 月奶茶账单</div>
+                  <div class="pv">¥312.00</div>
+                  <div class="pc">21 杯 · 比上月少喝 4 杯</div>
+                  <div class="pl"><div><span>四季奶青</span><span>9 杯</span></div><i style="width:100%"></i></div>
+                  <div class="pl"><div><span>珍珠奶茶</span><span>7 杯</span></div><i style="width:78%"></i></div>
+                  <div class="pl"><div><span>杨枝甘露</span><span>5 杯</span></div><i style="width:56%"></i></div>
+                  <div class="pb">发给室友看看</div>
+                </div>
+                <div class="stk">记上了<small>第 21 杯</small></div>
+              </div>
+              <div class="mo">
+                <div class="k">12 月已支出</div>
+                <div class="v">¥3,286.40</div>
+                <div class="c">较上月同期 −8%</div>
+                <div class="segs"><i style="flex:42;background:#c8442c"></i><i style="flex:21;background:#8a8177"></i><i style="flex:19;background:#b3aa9e"></i><i style="flex:18;background:#d8d0c4"></i></div>
+                <div class="leg"><span><b style="background:#c8442c"></b>餐饮 42%</span><span><b style="background:#8a8177"></b>交通 21%</span><span><b style="background:#b3aa9e"></b>日用 19%</span><span><b style="background:#d8d0c4"></b>其他 18%</span></div>
+              </div>
+            </div>
+          </div>
+          <div class="lab"><span class="sw"><span class="a">核心功能</span><span class="b">它能做什么</span></span></div>
+          <div class="feats">
+            <div class="card"><h3><span class="ic"><span class="e">🚀</span><svg viewBox="0 0 24 24"><path d="M4 7h3l2-3h6l2 3h3v13H4z"/><circle cx="12" cy="13" r="4"/></svg></span><span class="sw"><span class="a">高效便捷</span><span class="b">拍照识别</span></span></h3><p><span class="sw"><span class="a">极速记账,效率提升300%,让记账更简单!</span><span class="b">超市小票、外卖截图、电子发票都能读出金额和商家。</span></span></p></div>
+            <div class="card"><h3><span class="ic"><span class="e">🤖</span><svg viewBox="0 0 24 24"><path d="M3 12l9-9 9 9-9 9z"/><path d="M8 12h8"/></svg></span><span class="sw"><span class="a">智能分析</span><span class="b">自动分类</span></span></h3><p><span class="sw"><span class="a">AI驱动的智能算法,全方位洞察您的消费!</span><span class="b">按你的习惯归类，分错一次改一次，下次就记住。</span></span></p></div>
+            <div class="card"><h3><span class="ic"><span class="e">🔒</span><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 9h16M9 4v16"/></svg></span><span class="sw"><span class="a">安全可靠</span><span class="b">月度账单</span></span></h3><p><span class="sw"><span class="a">银行级加密,全链路守护您的数据安全!</span><span class="b">每月 1 日推送上月花销，按类别拆开，和上月对比。</span></span></p></div>
+            <div class="card x2"><h3><span class="ic"><span class="e">💝</span></span>贴心服务</h3><p>7×24小时贴心服务,让您无忧!</p></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="ctl chrome" id="ctl"></div>
+  <div class="tone chrome"><div class="lb">定调</div><div class="opts" id="tones"></div><dl id="toneq"></dl></div>
+  <p class="note chrome">示例页面和数据都是虚构的。规则来自 no-more-ai：一套给 Claude Code / Codex 用的中文界面去 AI 味技能。</p>
+</div>
+
+<script>
+{
+const steps=[
+ {n:'原始',t:['AI 一键生成的原版']},
+ {n:'1 排版',t:['字体回退 → 思源黑体','标题 900 字重 → 600','字距 −0.04em → 0','行高 1.05 → 1.3','小标签宽字距 → 0']},
+ {n:'2 文案',t:['「赋能」「新时代」→ 说清做什么','「一站式、极致」→ 能识别哪些票','「10000+ 用户」→ 删','四字套话 → 具体功能','「!!」→ 不用感叹号']},
+ {n:'3 颜色',t:['紫色夜空和光斑 → 账本纸色','紫粉渐变字 → 墨色','发光卡片 → 细线卡片']},
+ {n:'4 图标组件',t:['emoji → 线条图标','「全新 AI 2.0」徽章 → 删','四个按钮 → 一主一次','胶囊大圆角 → 8 到 12px','「它能做什么」小标签 → 删']},
+ {n:'5 布局重点',t:['全部居中 → 左文右图','加一张真实小票和本月账单','记号：朱红「已记」印章','强调色只用印章红']}
+];
+const stage=document.getElementById('stage'),fit=document.getElementById('fit'),ctl=document.getElementById('ctl'),tags=document.getElementById('tags');
+let cur=0,timer=null;
+const video=location.hash==='#video';
+if(video)document.body.classList.add('video');
+ctl.innerHTML=steps.map((s,i)=>`<button type="button" data-i="${i}">${s.n}</button>`).join('')+'<span class="sp"></span><button type="button" id="ab">前后对比</button><button type="button" id="play">自动播放</button>';
+const tones={
+ a:{name:'账本纸',q:['每天随手记花销的上班族','踏实、细心、有点温度','记账本的横线纸和便利店小票','红色「已记」印章'],
+  h1:'拍一下小票，<br>金额和类别就能自动填好',sub:'支持超市和便利店小票、外卖截图、电子发票。识别错的地方点一下就能改。',f:[['认得出这些票据', '超市和便利店小票、外卖订单截图、电子发票。'], ['自动分好类', '自动归到餐饮、交通、日用，同一家店记到同一类。'], ['每月 1 日出账单', '上个月每类花了多少，和再上个月比是多还是少。']],b2:'看一段演示',
+  rc:{h:'全家便利店',d:'12 月 2 日 12:18　南京西路店',r:[['金枪鱼饭团','¥9.50'],['无糖乌龙茶','¥6.00'],['关东煮 3 串','¥8.00']],tot:['合计','¥23.50'],st:'已记<small>餐饮</small>'},
+  mo:{k:'12 月已支出',v:'¥3,286.40',c:'较上月同期 −8%',seg:[[42,'#d23c2a','餐饮'],[21,'#1c2340','交通'],[19,'#6b7391','日用'],[18,'#c7cde0','其他']]},
+  t3:['紫色夜空 → 白纸','渐变字 → 蓝黑墨水色','强调色只留账本红'],t5:['居中 → 左文右图','右边铺一页账本，夹着小票','功能卡片 → 横线分栏','记号：红色「已记」印章']},
+ b:{name:'深夜对账',q:['睡前想把账对清楚的上班族','冷静、精确、不打扰','台灯下的手机和银行流水','只把对不上的那笔标黄'],
+  h1:'银行流水和账本，<br>每晚自动对一遍',sub:'金额对不上的、流水里多出来的支出，会单独列在最上面。其余的不用再看。',f:[['逐笔比对', '按金额和时间，把账本里的每一笔和银行流水对上。'], ['只提醒有问题的', '有对不上的才推送，全部对上就不打扰你。'], ['几张卡一起对', '储蓄卡、信用卡、微信和支付宝余额可以一起核对。']],b2:'看对账怎么做',
+  rc:{h:'今天的支出',d:'招商银行储蓄卡，尾号 4821',r:[['08:12 地铁','¥4.00'],['12:18 全家便利店','¥23.50'],['19:40 外卖','¥36.80']],tot:['合计','¥64.30'],st:'3 / 3 已对上'},
+  mo:{k:'12 月已支出',v:'¥3,286.40',c:'较上月同期 −8%',seg:[[42,'#f2c14e','餐饮'],[21,'#5b6478','交通'],[19,'#3a4152','日用'],[18,'#262b38','其他']]},
+  t3:['紫色夜空 → 午夜蓝','渐变字 → 白字','强调色只留台灯黄'],
+  t5:['居中 → 左窄右宽','小票 → 逐笔对账表','卡片 → 细线分栏','记号：只把对不上的那笔标黄']},
+ c:{name:'校园轻快',q:['刚开始自己管钱的大学生','轻快、好玩、接地气','食堂、奶茶店和宿舍','黄色「记上了」贴纸'],
+  h1:'这个月奶茶花了多少，<br>账单上一眼看到',sub:'拍小票或外卖截图就记好一笔。月底的账单能存成图片，发到宿舍群里。',f:[['拍照就记', '小票、外卖截图都行，不用手动填金额。'], ['奶茶单独算', '每个月喝了几杯、最常点哪款，单独列出来。'], ['月底出图', '账单存成一张图，可以直接发给室友。']],b2:'看看账单长什么样',
+  rc:{h:'茶小满',d:'12 月 2 日 15:06　大学城店',r:[['四季奶青 大杯','¥13.00'],['珍珠奶茶 少冰','¥15.00'],['加椰果','¥2.00']],tot:['合计','¥30.00'],st:'记上了<small>奶茶</small>'},
+  mo:{k:'12 月奶茶',v:'¥312.00',c:'比上月少喝 4 杯',seg:[[46,'#ff8a3d','餐饮'],[21,'#ffc59a','奶茶'],[12,'#c9b8a6','交通'],[21,'#e9dfd3','其他']]},
+  t3:['紫色夜空 → 暖白','紫粉渐变字 → 深棕字','发光卡片 → 白底细线卡片','强调色换成橘色'],
+  t5:['居中 → 左图右文','小票 → 手机里的奶茶月账单','卡片 → 歪着贴的便签','记号：黄色「记上了」贴纸']}
+};
+let tone='a';
+function setTone(k){
+  tone=k;const T=tones[k];
+  stage.classList.remove('ta','tb','tc');stage.classList.add('t'+k);
+  document.querySelector('.h1 .b').innerHTML=T.h1;
+  document.querySelector('.sub .b').textContent=T.sub;
+  document.querySelectorAll('.feats .card:not(.x2)').forEach((c,i)=>{c.querySelector('h3 .sw .b').textContent=T.f[i][0];c.querySelector('p .sw .b').textContent=T.f[i][1]});
+  document.querySelector('.btn.q .sw .b').textContent=T.b2;
+  const r=T.rc;document.querySelector('.rc').innerHTML=`<h4>${r.h}</h4><div class="d">${r.d}</div>`+r.r.map(x=>`<div class="r"><span>${x[0]}</span><span>${x[1]}</span></div>`).join('')+`<hr><div class="r tot"><span>${r.tot[0]}</span><span>${r.tot[1]}</span></div><div class="stamp"><div>${r.st}</div></div>`;
+  const m=T.mo;document.querySelector('.mo').innerHTML=`<div class="k">${m.k}</div><div class="v">${m.v}</div><div class="c">${m.c}</div><div class="segs">`+m.seg.map(x=>`<i style="flex:${x[0]};background:${x[1]}"></i>`).join('')+'</div><div class="leg">'+m.seg.map(x=>`<span><b style="background:${x[1]}"></b>${x[2]} ${x[0]}%</span>`).join('')+'</div>';
+  document.querySelectorAll('#tones button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===k));
+  document.getElementById('toneq').innerHTML=['给谁用','性格','场景','记号'].map((d,i)=>`<dt>${d}</dt><dd>${T.q[i]}</dd>`).join('');
+  go(cur);
+}
+function go(i){
+  cur=i;
+  for(let k=1;k<=5;k++)stage.classList.toggle('s'+k,k<=i);
+  ctl.querySelectorAll('[data-i]').forEach(b=>b.setAttribute('aria-current',+b.dataset.i===i));
+  const s=steps[i];
+  const T=tones[tone],list=(i===3&&T.t3)||(i===5&&T.t5)||s.t;
+  tags.innerHTML=`<span class="h">${s.n}${i>=2?' · '+T.name:''}</span>`+(i?list.map(x=>`<span>${x}</span>`).join(''):'');
+}
+ctl.addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(b){stop();go(+b.dataset.i)}});
+document.getElementById('ab').onclick=()=>{stop();go(cur===5?0:5)};
+function stop(){clearInterval(timer);timer=null;document.getElementById('play').textContent='自动播放'}
+function play(){if(timer){stop();return}go(0);document.getElementById('play').textContent='暂停';timer=setInterval(()=>{if(cur>=5){stop();return}go(cur+1)},2600)}
+document.getElementById('play').onclick=play;
+document.addEventListener('keydown',e=>{if(e.key==='ArrowRight'&&cur<5){stop();go(cur+1)}if(e.key==='ArrowLeft'&&cur>0){stop();go(cur-1)}});
+function scale(){const w=fit.clientWidth,k=w/1280;stage.style.transform=`scale(${k})`;fit.style.height=720*k+'px'}
+const ro=new ResizeObserver(scale);ro.observe(fit);scale();
+document.getElementById('tones').innerHTML=Object.entries(tones).map(([k,t])=>`<button type="button" data-k="${k}">${t.name}</button>`).join('');
+document.getElementById('tones').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b){stop();setTone(b.dataset.k);if(cur<2)go(5)}});
+setTone('a');go(0);
+window.demo={go,steps,setTone};
+}
+</script>

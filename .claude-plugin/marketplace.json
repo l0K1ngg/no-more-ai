@@ -1,0 +1,6 @@
+{
+  "name": "l0K1ngg",
+  "description": "中文界面去 AI 味",
+  "owner": { "name": "l0K1ngg" },
+  "plugins": [{ "name": "no-more-ai", "source": "./", "description": "把 AI 味的中文界面改成有设计感、像这个产品自己的界面" }]
+}
